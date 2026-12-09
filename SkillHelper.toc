@@ -2,8 +2,8 @@
 ## Title: Skill Helper
 ## X-Curse-Project-ID: 25571
 ## Author: JerichoHM, LownIgnitus
-## Version: 5.0.51
-## X-Date: 2024/11/14
+## Version: 6.0.0
+## X-Date: 2026/12/09
 ## X-Website: https://github.com/lownignitus/SkillHelper
 ## Notes: Addon to allow quick viewing of Profession Skill Bars, Access to quick use Skill Buttons
 ## SavedVariablesPerCharacter: shSettings
