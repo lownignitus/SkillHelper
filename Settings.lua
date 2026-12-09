@@ -93,79 +93,20 @@ function ns.toggle()
 	end
 end
 
-function ns.prim1Toggle()
-	-- true for bars displayed
-	if shSettings.options.shPrim1 == true then
-		shSettings.options.shPrim1 = false
-		ChatFrame1:AddMessage("First Primary Bar |cffff0000hidden|r!")
-		ns.optionChecks.shPrim1Opt:SetChecked(true)
-		ns.updateData();
-	elseif shSettings.options.shPrim1 == false then
-		shSettings.options.shPrim1 = true
-		ChatFrame1:AddMessage("First Primary Bar |cff00ff00visible|r!")
-		ns.optionChecks.shPrim1Opt:SetChecked(false)
-		ns.updateData();
+-- Shows or hides one profession bar. key is the bar's setting in
+-- shSettings.options, true while the bar is shown. Its options checkbox,
+-- ns.optionChecks[key .. "Opt"], reads "Hide", so it is checked while
+-- the bar is hidden.
+function ns.toggleBar(key, label)
+	local shown = not shSettings.options[key]
+	shSettings.options[key] = shown
+	if shown then
+		ChatFrame1:AddMessage(label .. " Bar |cff00ff00visible|r!")
+	else
+		ChatFrame1:AddMessage(label .. " Bar |cffff0000hidden|r!")
 	end
-end
-
-function ns.prim2Toggle()
-	-- true for bars displayed
-	if shSettings.options.shPrim2 == false then
-		shSettings.options.shPrim2 = true
-		ChatFrame1:AddMessage("Second Primary Bar |cff00ff00visible|r!")
-		ns.optionChecks.shPrim2Opt:SetChecked(false)
-		ns.updateData();
-	elseif shSettings.options.shPrim2 == true then
-		shSettings.options.shPrim2 = false
-		ChatFrame1:AddMessage("Second Primary Bar |cffff0000hidden|r!")
-		ns.optionChecks.shPrim2Opt:SetChecked(true)
-		ns.updateData();
-	end
-end
-
-function ns.archToggle()
-	-- true for bars displayed
-	if shSettings.options.shArch == false then
-		shSettings.options.shArch = true
-		ChatFrame1:AddMessage("Archaeology Bar |cff00ff00visible|r!")
-		ns.optionChecks.shArchOpt:SetChecked(false)
-		ns.updateData();
-	elseif shSettings.options.shArch == true then
-		shSettings.options.shArch = false
-		ChatFrame1:AddMessage("Archaeology Bar |cffff0000hidden|r!")
-		ns.optionChecks.shArchOpt:SetChecked(true)
-		ns.updateData();
-	end
-end
-
-function ns.fishToggle()
-	-- true for bars displayed
-	if shSettings.options.shFish == false then
-		shSettings.options.shFish = true
-		ChatFrame1:AddMessage("Fishing Bar |cff00ff00visible|r!")
-		ns.optionChecks.shFishOpt:SetChecked(false)
-		ns.updateData();
-	elseif shSettings.options.shFish == true then
-		shSettings.options.shFish = false
-		ChatFrame1:AddMessage("Fishing Bar |cffff0000hidden|r!")
-		ns.optionChecks.shFishOpt:SetChecked(true)
-		ns.updateData();
-	end
-end
-
-function ns.cookToggle()
-	-- true for bars displayed
-	if shSettings.options.shCook == false then
-		shSettings.options.shCook = true
-		ChatFrame1:AddMessage("Cooking Bar |cff00ff00visible|r!")
-		ns.optionChecks.shCookOpt:SetChecked(false)
-		ns.updateData();
-	elseif shSettings.options.shCook == true then
-		shSettings.options.shCook = false
-		ChatFrame1:AddMessage("Cooking Bar |cffff0000hidden|r!")
-		ns.optionChecks.shCookOpt:SetChecked(true)
-		ns.updateData();
-	end
+	ns.optionChecks[key .. "Opt"]:SetChecked(not shown)
+	ns.updateData()
 end
 
 function ns.revToggle()

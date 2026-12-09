@@ -91,27 +91,27 @@ function ns.optionsInit()
 	-- Toggle First Profession bar
 	local shPrim1Opt = createcheckbox("Hide First Primary Profession bar.", 18, 18, "TOPLEFT", shMouseOverOpt, "BOTTOMLEFT", 0, 0, "shPrim1Opt")
 
-	shPrim1Opt:SetScript("OnClick", function(self) ns.prim1Toggle() end)
+	shPrim1Opt:SetScript("OnClick", function(self) ns.toggleBar("shPrim1", "First Primary") end)
 
 	-- Toggle Second Profession bar
 	local shPrim2Opt = createcheckbox("Hide Second Primary Profession bar.", 18, 18, "TOPLEFT", shPrim1Opt, "BOTTOMLEFT", 0, 0, "shPrim2Opt")
 
-	shPrim2Opt:SetScript("OnClick", function(self) ns.prim2Toggle() end)
+	shPrim2Opt:SetScript("OnClick", function(self) ns.toggleBar("shPrim2", "Second Primary") end)
 
 	-- Toggle Archaeology Profession bar
 	local shArchOpt = createcheckbox("Hide Archaeology Profession bar.", 18, 18, "TOPLEFT", shPrim2Opt, "BOTTOMLEFT", 0, 0, "shArchOpt")
 
-	shArchOpt:SetScript("OnClick", function(self) ns.archToggle() end)
+	shArchOpt:SetScript("OnClick", function(self) ns.toggleBar("shArch", "Archaeology") end)
 
 	-- Toggle Fishing Profession bar
 	local shFishOpt = createcheckbox("Hide Fishing Profession bar.", 18, 18, "TOPLEFT", shArchOpt, "BOTTOMLEFT", 0, 0, "shFishOpt")
 
-	shFishOpt:SetScript("OnClick", function(self) ns.fishToggle() end)
+	shFishOpt:SetScript("OnClick", function(self) ns.toggleBar("shFish", "Fishing") end)
 
 	-- Toggle Cooking Profession bar
 	local shCookOpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
 
-	shCookOpt:SetScript("OnClick", function(self) ns.cookToggle() end)
+	shCookOpt:SetScript("OnClick", function(self) ns.toggleBar("shCook", "Cooking") end)
 
 	-- Old addon style
 	local shLayoutOpt = createcheckbox("Use new GUI Layout for Skill Helper.", 18, 18, "TOPLEFT", shCookOpt, "BOTTOMLEFT", 0, 0, "shLayoutOpt")
