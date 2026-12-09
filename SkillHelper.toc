@@ -16,4 +16,5 @@ Data.lua
 Settings.lua
 Options.lua
 Bars.lua
+Display.lua
 SkillHelper.lua
