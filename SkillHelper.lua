@@ -544,7 +544,7 @@ function shOptionsInit()
 	shScaleDisplay:SetText(shSettings.options.shscale)
 
 	shScale:SetScript("OnValueChanged", function(self, value)
-		value = floor(value/0.05)*0.05
+		value = Round(value * 20) / 20
 		shFrame:SetScale(value)
 		shSettings.options.shscale = value
 		shScaleDisplay:SetText(shSettings.options.shscale)
@@ -580,7 +580,7 @@ function shOptionsInit()
 	shAlphaDisplay:SetText(shSettings.options.shalpha)
 
 	shAlpha:SetScript("OnValueChanged", function(self, value)
-		value = floor(value/0.05)*0.05
+		value = Round(value * 20) / 20
 		shSettings.options.shalpha = value
 		if shSettings.options.shMouseOver == true then
 			shFrame:SetAlpha(shSettings.options.shalpha)
