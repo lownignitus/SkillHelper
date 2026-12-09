@@ -158,6 +158,57 @@ local addon_name = "SkillHelper"
 local shFrame
 local shBarFrame
 
+-- Default saved settings. File scope so shReset can rebuild from them.
+local shDefaults = {
+	["colors"] = {
+		["full"] = 1,
+		["half"] = 0.5,
+		["maxr"] = 62/255,
+		["maxg"] = 105/255,
+		["maxb"] = 1,
+		["trainr"] = 0.7,
+		["traing"] = 0,
+		["trainb"] = 0,
+		["baser"] = 0,
+		["baseg"] = 0.7,
+		["baseb"] = 0,
+	},
+	["options"] = {
+		["shscale"] = 1,
+		["shalpha"] = 0,
+		["shLock"] = true,
+		["shMouseOver"] = false,
+		["shHidden"] = false,
+		--["shlHidden"] = true,
+		["shcHidden"] = true,
+		["shPrim1"] = true,
+		["shPrim2"] = true,
+		["shArch"] = true,
+		["shFish"] = true,
+		["shCook"] = true,
+		["shAid"] = true,
+		["shRev"] = false,
+		["shDB"] = { hide = false },
+		["shNewLayout"] = true,
+	}
+}
+
+-- Copy every key of src into dst where dst lacks it or holds another
+-- type, recursing into tables. Creates dst when it is not a table, so
+-- shSVCheck(shDefaults, nil) returns a fresh deep copy of the defaults.
+local function shSVCheck(src, dst)
+	if type(src) ~= "table" then return {} end
+	if type(dst) ~= "table" then dst = {} end
+	for k, v in pairs(src) do
+		if type(v) == "table" then
+			dst[k] = shSVCheck(v,dst[k])
+		elseif type(v) ~= type(dst[k]) then
+			dst[k] = v
+		end
+	end
+	return dst
+end
+
 -- RegisterEvent table
 local shEvents_table = {}
 
@@ -177,55 +228,7 @@ function shEvents_table.eventFrame:ADDON_LOADED(AddOn)
 	-- Unregister ADDON_LOADED, reduce cpu lag
 	shEvents_table.eventFrame:UnregisterEvent("ADDON_LOADED")
 	
-	-- Defaults
-	local defaults = {
-		["colors"] = {
-			["full"] = 1,
-			["half"] = 0.5,
-	 		["maxr"] = 62/255,
-			["maxg"] = 105/255,
-			["maxb"] = 1,
-			["trainr"] = 0.7,
-			["traing"] = 0,
-			["trainb"] = 0,
-			["baser"] = 0,
-			["baseg"] = 0.7,
-			["baseb"] = 0,
-		},
-		["options"] = {
-			["shscale"] = 1,
-			["shalpha"] = 0,
-			["shLock"] = true,
-			["shMouseOver"] = false,
-			["shHidden"] = false,
-			--["shlHidden"] = true,
-			["shcHidden"] = true,
-			["shPrim1"] = true,
-			["shPrim2"] = true,
-			["shArch"] = true,
-			["shFish"] = true,
-			["shCook"] = true,
-			["shAid"] = true,
-			["shRev"] = false,
-			["shDB"] = { hide = false },
-			["shNewLayout"] = true,
-		}
-	}
-	
-	local function shSVCheck(src, dst)
-		if type(src) ~= "table" then return {} end
-		if type(dst) ~= "table" then dst = {} end
-		for k, v in pairs(src) do
-			if type(v) == "table" then
-				dst[k] = shSVCheck(v,dst[k])
-			elseif type(v) ~= type(dst[k]) then
-				dst[k] = v
-			end
-		end
-		return dst
-	end
-
-	shSettings = shSVCheck(defaults, shSettings)
+	shSettings = shSVCheck(shDefaults, shSettings)
 
 -- Initialize Main Frame
 	shMainFrame()
@@ -1188,9 +1191,14 @@ function shLocker()
 end
 
 function shReset()
+	shSettings = shSVCheck(shDefaults, nil)
+	-- LibDBIcon keeps a reference to the old shDB table; point it at the new one.
+	if icon then
+		icon:Refresh("SkillHelper", shSettings.options.shDB)
+	end
+	shFrame:ClearAllPoints()
 	shFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-	shSettings = defaults
-	ChatFrame1:AddMessage("Skill Helper Reset!")
+	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
 end
 
 function shOption()
