@@ -127,14 +127,10 @@ function ns.optionsInit()
 
 	shRevOpt:SetScript("OnClick", function() ns.revToggle() end)
 
-	-- Reverse addition Description
-	local revDesc = createfont("GameFontNormal", "Requires a /reload.")
-	revDesc:SetPoint("TOPLEFT", shRevOpt, "BOTTOMLEFT", 35, 0)
-
-	-- Reload button for Reverse
+	-- Reload button for the layout setting, which needs a reload
 	local reloadBtn = CreateFrame("Button", nil, shMiscFrame, "UIPanelButtonTemplate")
 	reloadBtn:SetSize(54, 18)
-	reloadBtn:SetPoint("TOPLEFT", revDesc, "TOPRIGHT", 10, 4)
+	reloadBtn:SetPoint("TOPLEFT", layDesc, "TOPRIGHT", 10, 4)
 
 	reloadBtn:SetScript("OnClick", function(self)	ReloadUI(); end);
 

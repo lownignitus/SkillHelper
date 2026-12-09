@@ -77,7 +77,6 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 
 		-- The first button on the skills action bar
 		local barBtn1 = CreateFrame("Button", nil, bar, "SecureActionButtonTemplate");
-		barBtn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0);
 		barBtn1:SetSize(18,18);
 		barBtn1:SetMouseClickEnabled(true);
 		barBtn1:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
@@ -143,6 +142,11 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 
 	-- if the rank is in trainable range and not skill cap then turn bar red
 	bar:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", barx, y-4)
+	-- Place the first button on every draw, not only when the bar is new,
+	-- so Reverse applies without a reload. The second button is anchored
+	-- to the first and follows it.
+	bar.btn1:ClearAllPoints()
+	bar.btn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0)
 	bar:SetValue((rank + rankModifier)/maxRank)
 
 	if	rank >= maxRank - 25 and maxRank < SKILLCAP then

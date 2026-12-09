@@ -33,7 +33,7 @@ The window hides itself during pet battles and comes back when the battle ends.
 - **Old layout:** a compact window with only the bars.
 - **Reverse:** puts the buttons on the left of the bars instead of the right.
 
-Switching layout or reversing takes a UI reload. The options page has a Reload button.
+Reverse applies right away. Switching layout takes a UI reload; the options page has a Reload button beside the layout setting.
 
 ## Options
 
