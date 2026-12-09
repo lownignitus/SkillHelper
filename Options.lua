@@ -15,7 +15,7 @@ function shOptionsInit()
 	shOptions:SetWidth(wideWidth)
 	shOptions:Hide();
 	shOptions.name = "|cff00ff00Skill Helper|r"
-	shOptionsBG = { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, edgeSize = 16 }
+	local shOptionsBG = { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, edgeSize = 16 }
 
 	-- Special thanks to Ro for inspiration for the overall structure of this options panel (and the title/version/description code)
 	local function createfont(fontName, r, g, b, anchorPoint, relativeto, relativePoint, cx, cy, xoff, yoff, text)
