@@ -5,7 +5,7 @@
 ## Version: 6.0.1
 ## X-Date: 2026/12/09
 ## X-Website: https://github.com/lownignitus/SkillHelper
-## Notes: Addon to allow quick viewing of Profession Skill Bars, Access to quick use Skill Buttons
+## Notes: Your professions in one window: skill bars with one-click profession and spell buttons.
 ## SavedVariablesPerCharacter: shSettings
 ## IconTexture: Interface\AddOns\SkillHelper\IMAGES\icon
 ## AddonCompartmentFunc: SkillHelper_OnAddonCompartmentClick
