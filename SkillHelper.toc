@@ -7,6 +7,10 @@
 ## X-Website: https://github.com/lownignitus/SkillHelper
 ## Notes: Addon to allow quick viewing of Profession Skill Bars, Access to quick use Skill Buttons
 ## SavedVariablesPerCharacter: shSettings
+## IconTexture: Interface\AddOns\SkillHelper\IMAGES\icon
+## AddonCompartmentFunc: SkillHelper_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: SkillHelper_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: SkillHelper_OnAddonCompartmentLeave
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml

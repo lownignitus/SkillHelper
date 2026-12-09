@@ -1269,6 +1269,28 @@ function shMiniMap()
 	end
 end
 
+-- Addon Compartment, the addon list button by the minimap. The TOC names
+-- these three globals, and Blizzard calls each with the addon name first.
+function SkillHelper_OnAddonCompartmentClick(addonName, buttonName)
+	if buttonName == "RightButton" then
+		shOption()
+	else
+		shToggle()
+	end
+end
+
+function SkillHelper_OnAddonCompartmentEnter(addonName, menuButton)
+	GameTooltip:SetOwner(menuButton, "ANCHOR_LEFT")
+	GameTooltip:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title"))
+	GameTooltip:AddLine("Left-Click to toggle the window", 1, 1, 1)
+	GameTooltip:AddLine("Right-Click to open options", 1, 1, 1)
+	GameTooltip:Show()
+end
+
+function SkillHelper_OnAddonCompartmentLeave(addonName, menuButton)
+	GameTooltip:Hide()
+end
+
 -- shFrame Hide on Pet Battle
 PetBattleFrame:HookScript("OnShow",function() shFrame:Hide(); end);
 PetBattleFrame:HookScript("OnHide",function() if shSettings.options.shHidden == false then shFrame:Show(); end end);
