@@ -4,8 +4,6 @@
 
 local addonName, ns = ...
 
-local y = -19
-
 -- Skills Table
 local skills = {}
 
@@ -209,6 +207,8 @@ function ns.updateData()
 	end
 
 --	table.foreach(profs, print)
+	-- Each bar's vertical offset in the window, 18 lower for each bar
+	local y = -19
 	for k, v in pairs(profs) do
 		-- Fetch the details for each Profession
 		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
@@ -227,8 +227,6 @@ function ns.updateData()
 		tinsert( skills, name)
 	end
 	ns.cleanUp()
-
-	y = -19
 end
 
 function ns.cleanUp()
