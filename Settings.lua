@@ -47,9 +47,18 @@ ns.defaults = {
 -- Copy every key of src into dst where dst lacks it or holds another
 -- type, recursing into tables. Creates dst when it is not a table, so
 -- ns.svCheck(ns.defaults, nil) returns a fresh deep copy of the defaults.
+-- Keys in dst that src lacks are removed, so saved settings hold only
+-- the current ones: every new setting needs an entry in ns.defaults, or
+-- the next login erases it.
 function ns.svCheck(src, dst)
 	if type(src) ~= "table" then return {} end
 	if type(dst) ~= "table" then dst = {} end
+	-- Clearing a field during pairs is allowed; adding one is not.
+	for k in pairs(dst) do
+		if src[k] == nil then
+			dst[k] = nil
+		end
+	end
 	for k, v in pairs(src) do
 		if type(v) == "table" then
 			dst[k] = ns.svCheck(v,dst[k])
