@@ -6,9 +6,9 @@ local addonName, ns = ...
 
 -- Skill Helper Options
 -- The category Settings.RegisterCanvasLayoutCategory returns. Kept so
--- shOption can open the panel by ID, which Settings.OpenToCategory needs.
+-- ns.option can open the panel by ID, which Settings.OpenToCategory needs.
 
-function shOptionsInit()
+function ns.optionsInit()
 	local shOptions = CreateFrame("Frame", nil, SettingsPanel.Container);
 	local panelWidth = SettingsPanel.Container:GetWidth() -- ~623
 	local wideWidth = panelWidth - 40
@@ -91,31 +91,31 @@ function shOptionsInit()
 	-- Toggle First Profession bar
 	local shPrim1Opt = createcheckbox("Hide First Primary Profession bar.", 18, 18, "TOPLEFT", shMouseOverOpt, "BOTTOMLEFT", 0, 0, "shPrim1Opt")
 
-	shPrim1Opt:SetScript("OnClick", function(self) shPrim1Toggle() end)
+	shPrim1Opt:SetScript("OnClick", function(self) ns.prim1Toggle() end)
 
 	-- Toggle Second Profession bar
 	local shPrim2Opt = createcheckbox("Hide Second Primary Profession bar.", 18, 18, "TOPLEFT", shPrim1Opt, "BOTTOMLEFT", 0, 0, "shPrim2Opt")
 
-	shPrim2Opt:SetScript("OnClick", function(self) shPrim2Toggle() end)
+	shPrim2Opt:SetScript("OnClick", function(self) ns.prim2Toggle() end)
 
 	-- Toggle Archaeology Profession bar
 	local shArchOpt = createcheckbox("Hide Archaeology Profession bar.", 18, 18, "TOPLEFT", shPrim2Opt, "BOTTOMLEFT", 0, 0, "shArchOpt")
 
-	shArchOpt:SetScript("OnClick", function(self) shArchToggle() end)
+	shArchOpt:SetScript("OnClick", function(self) ns.archToggle() end)
 
 	-- Toggle Fishing Profession bar
 	local shFishOpt = createcheckbox("Hide Fishing Profession bar.", 18, 18, "TOPLEFT", shArchOpt, "BOTTOMLEFT", 0, 0, "shFishOpt")
 
-	shFishOpt:SetScript("OnClick", function(self) shFishToggle() end)
+	shFishOpt:SetScript("OnClick", function(self) ns.fishToggle() end)
 
 	-- Toggle Cooking Profession bar
 	local shCookOpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
 
-	shCookOpt:SetScript("OnClick", function(self) shCookToggle() end)
+	shCookOpt:SetScript("OnClick", function(self) ns.cookToggle() end)
 
 	-- Old addon style
 	local shLayoutOpt = createcheckbox("Use new GUI Layout for Skill Helper.", 18, 18, "TOPLEFT", shCookOpt, "BOTTOMLEFT", 0, 0, "shLayoutOpt")
-	shLayoutOpt:SetScript("OnClick", function() shLayoutToggle() end)
+	shLayoutOpt:SetScript("OnClick", function() ns.layoutToggle() end)
 
 	-- Layout addition Description
 	local layDesc = createfont("GameFontNormal", "Requires a /reload.")
@@ -125,7 +125,7 @@ function shOptionsInit()
 	local shRevOpt = createcheckbox("Reverse the Skill Helper frame.", 18, 18, "TOPLEFT", layDesc, "BOTTOMLEFT", -35, 0, "shRevOpt")
 	--shRevOpt:Disable()
 
-	shRevOpt:SetScript("OnClick", function() shRevToggle() end)
+	shRevOpt:SetScript("OnClick", function() ns.revToggle() end)
 
 	-- Reverse addition Description
 	local revDesc = createfont("GameFontNormal", "Requires a /reload.")
@@ -228,7 +228,7 @@ function shOptionsInit()
 	end
 
 	function shOptions:OnDefault()
-		shReset();
+		ns.reset();
 	end
 
 	-- add the Options panel to the Blizzard list
@@ -237,7 +237,7 @@ function shOptionsInit()
 	-- End Skill Helper Options
 end
 
-function shOption()
+function ns.option()
 	Settings.OpenToCategory(ns.optionsCategory:GetID())
 end
 
@@ -245,9 +245,9 @@ end
 -- these three globals, and Blizzard calls each with the addon name first.
 function SkillHelper_OnAddonCompartmentClick(addonName, buttonName)
 	if buttonName == "RightButton" then
-		shOption()
+		ns.option()
 	else
-		shToggle()
+		ns.toggle()
 	end
 end
 

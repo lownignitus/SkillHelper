@@ -6,7 +6,7 @@ local addonName, ns = ...
 
 SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
 
--- Default saved settings. File scope so shReset can rebuild from them.
+-- Default saved settings. File scope so ns.reset can rebuild from them.
 ns.defaults = {
 	["colors"] = {
 		["full"] = 1,
@@ -58,17 +58,17 @@ end
 
 function SlashCmdList.SKILLHELPER(msg, Editbox)
 	if msg == "toggle" then
-		shToggle()
+		ns.toggle()
 	elseif msg == "lock" then
-		shLocker()
+		ns.locker()
 	elseif msg == "layout" then
-		shLayoutToggle()
+		ns.layoutToggle()
 	elseif msg == "options" then
-		shOption()
+		ns.option()
 	elseif msg == "info" then
-		shInfo()
+		ns.info()
 	elseif msg == "test" then
-		shUpdateData()
+		ns.updateData()
 	else
 		ChatFrame1:AddMessage("|cff71C671Skill Helper Slash Commands|r")
 		ChatFrame1:AddMessage("|cff71C671type /SHelper followed by:|r")
@@ -80,7 +80,7 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 	end
 end
 
-function shToggle()
+function ns.toggle()
 	-- true for it is hidden and false for it isn't hidden
 	if shSettings.options.shHidden == false then
 		ns.frame:Hide()
@@ -93,94 +93,94 @@ function shToggle()
 	end
 end
 
-function shPrim1Toggle()
+function ns.prim1Toggle()
 	-- true for bars displayed
 	if shSettings.options.shPrim1 == true then
 		shSettings.options.shPrim1 = false
 		ChatFrame1:AddMessage("First Primary Bar |cffff0000hidden|r!")
 		ns.optionChecks.shPrim1Opt:SetChecked(true)
-		shUpdateData();
+		ns.updateData();
 	elseif shSettings.options.shPrim1 == false then
 		shSettings.options.shPrim1 = true
 		ChatFrame1:AddMessage("First Primary Bar |cff00ff00visible|r!")
 		ns.optionChecks.shPrim1Opt:SetChecked(false)
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shPrim2Toggle()
+function ns.prim2Toggle()
 	-- true for bars displayed
 	if shSettings.options.shPrim2 == false then
 		shSettings.options.shPrim2 = true
 		ChatFrame1:AddMessage("Second Primary Bar |cff00ff00visible|r!")
 		ns.optionChecks.shPrim2Opt:SetChecked(false)
-		shUpdateData();
+		ns.updateData();
 	elseif shSettings.options.shPrim2 == true then
 		shSettings.options.shPrim2 = false
 		ChatFrame1:AddMessage("Second Primary Bar |cffff0000hidden|r!")
 		ns.optionChecks.shPrim2Opt:SetChecked(true)
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shArchToggle()
+function ns.archToggle()
 	-- true for bars displayed
 	if shSettings.options.shArch == false then
 		shSettings.options.shArch = true
 		ChatFrame1:AddMessage("Archaeology Bar |cff00ff00visible|r!")
 		ns.optionChecks.shArchOpt:SetChecked(false)
-		shUpdateData();
+		ns.updateData();
 	elseif shSettings.options.shArch == true then
 		shSettings.options.shArch = false
 		ChatFrame1:AddMessage("Archaeology Bar |cffff0000hidden|r!")
 		ns.optionChecks.shArchOpt:SetChecked(true)
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shFishToggle()
+function ns.fishToggle()
 	-- true for bars displayed
 	if shSettings.options.shFish == false then
 		shSettings.options.shFish = true
 		ChatFrame1:AddMessage("Fishing Bar |cff00ff00visible|r!")
 		ns.optionChecks.shFishOpt:SetChecked(false)
-		shUpdateData();
+		ns.updateData();
 	elseif shSettings.options.shFish == true then
 		shSettings.options.shFish = false
 		ChatFrame1:AddMessage("Fishing Bar |cffff0000hidden|r!")
 		ns.optionChecks.shFishOpt:SetChecked(true)
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shCookToggle()
+function ns.cookToggle()
 	-- true for bars displayed
 	if shSettings.options.shCook == false then
 		shSettings.options.shCook = true
 		ChatFrame1:AddMessage("Cooking Bar |cff00ff00visible|r!")
 		ns.optionChecks.shCookOpt:SetChecked(false)
-		shUpdateData();
+		ns.updateData();
 	elseif shSettings.options.shCook == true then
 		shSettings.options.shCook = false
 		ChatFrame1:AddMessage("Cooking Bar |cffff0000hidden|r!")
 		ns.optionChecks.shCookOpt:SetChecked(true)
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shRevToggle()
+function ns.revToggle()
 	if shSettings.options.shRev == true then
 		shSettings.options.shRev = false
 		ChatFrame1:AddMessage("Skill Helper set to Left aligned.")
-		shUpdateData();
+		ns.updateData();
 	else
 		shSettings.options.shRev = true
 		ChatFrame1:AddMessage("Skill Helper set to Right aligned.")
-		shUpdateData();
+		ns.updateData();
 	end
 end
 
-function shLayoutToggle()
+function ns.layoutToggle()
 	if shSettings.options.shNewLayout == true then
 		shSettings.options.shNewLayout = false
 		ChatFrame1:AddMessage("Skill Helper set to Old Layout. Your UI needs a Reload.")
@@ -190,7 +190,7 @@ function shLayoutToggle()
 	end
 end
 
-function shLocker()
+function ns.locker()
 	-- Remember shLock is backwards. true for unlocked and false for locked
 	if shSettings.options.shLock == true then
 		shSettings.options.shLock = false
@@ -205,14 +205,14 @@ function shLocker()
 	end
 end
 
-function shReset()
+function ns.reset()
 	shSettings = ns.svCheck(ns.defaults, nil)
 	ns.frame:ClearAllPoints()
 	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
 end
 
-function shInfo()
+function ns.info()
 	ChatFrame1:AddMessage(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
 	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
 end

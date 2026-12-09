@@ -12,12 +12,12 @@ local skills = {}
 -- Frames Table
 local bars = {}
 
-function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
+function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
 	local name2, iconID2
 	local barx, btnax, btnbx
 	-- The gathering professions overwrite name with their journal spell's
 	-- name below, so keep the profession's own name for the bars table key
-	-- and the bar text. shCleanUp matches bars to professions by this name.
+	-- and the bar text. ns.cleanUp matches bars to professions by this name.
 	local profName = name
 	--name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, twwCap, y
 --	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
@@ -63,8 +63,8 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetMinMaxValues(0,1)
 		bar:SetValue((rank + rankModifier)/maxRank)
-		bar:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
-		bar:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
+		bar:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
+		bar:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
 		-- The text on the Skill Bar
 		local barTxt = bar:CreateFontString(nil, "ARTWORK");
@@ -86,14 +86,14 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 				--Is Fishing or Mining or Skinning or Herbalism swap spell 1 and 2
 				name2 = name
 				iconID2 = iconID			
-				name, iconID = shGetButton(skillLine, numSpells)
+				name, iconID = ns.getButton(skillLine, numSpells)
 			else
 				--nothing
 			end
 		end
 		barBtn1:SetNormalTexture(iconID)
-		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); shMouseOverEnter(); end)
-		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); shMouseOverLeave(); end)
+		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); ns.mouseOverEnter(); end)
+		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
 		local state
 		barBtn1:SetScript("OnClick", function(self)  
 			if state == "close" or state == nil then 
@@ -122,13 +122,13 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 				if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
 					--is Fishing nothing
 				else
-					name2, iconID2 = shGetButton(skillLine, numSpells)
+					name2, iconID2 = ns.getButton(skillLine, numSpells)
 				end
 --				print("name2 " ..name2.. ", iconID2 " ..iconID2)
 				barBtn2:SetNormalTexture(iconID2)
 				barBtn2:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
-				barBtn2:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines(); GameTooltip:AddLine(name2); GameTooltip:Show(); shMouseOverEnter(); end)
-				barBtn2:SetScript("OnLeave", function(self) GameTooltip:Hide(); shMouseOverLeave(); end)
+				barBtn2:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines(); GameTooltip:AddLine(name2); GameTooltip:Show(); ns.mouseOverEnter(); end)
+				barBtn2:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
 				barBtn2:SetAttribute("type1", "spell");
 				barBtn2:SetAttribute("spell", name2);
 				bar.btn2 = barBtn2
@@ -166,7 +166,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 	ns.barFrame:SetHeight((y - 27)* -1)
 end
 
-function shUpdateData()
+function ns.updateData()
 	-- The bars carry secure action buttons, which can't be created, moved
 	-- or shown in combat. Defer the whole update until combat ends.
 	if InCombatLockdown() then
@@ -217,17 +217,17 @@ function shUpdateData()
 			skillCap = ns.skillCaps.twwCap
 		end
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
-		shDrawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
+		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
 		y = y - 18
 
 		tinsert( skills, name)
 	end
-	shCleanUp()
+	ns.cleanUp()
 
 	y = -19
 end
 
-function shCleanUp()
+function ns.cleanUp()
 	local match = false
 	local clnBar
 
@@ -257,7 +257,7 @@ function shCleanUp()
 	end
 end
 
-function shGetButton(skillLine, spellNum)
+function ns.getButton(skillLine, spellNum)
 	local iconName, iconID
 	if skillLine == 794 then -- Archaeology
 		if spellNum == 2 then

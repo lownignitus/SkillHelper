@@ -28,19 +28,19 @@ function ns.eventFrame:ADDON_LOADED(AddOn)
 	shSettings = ns.svCheck(ns.defaults, shSettings)
 
 -- Initialize Main Frame
-	shMainFrame()
+	ns.mainFrame()
 
 --	print("Unregister")
-	shOptionsInit();
-	shInitialize();
+	ns.optionsInit();
+	ns.initialize();
 end
 
 function ns.eventFrame:SKILL_LINES_CHANGED()
-	shUpdateData()
+	ns.updateData()
 end
 
 -- Registered only while an update is waiting on combat to end.
 function ns.eventFrame:PLAYER_REGEN_ENABLED()
 	ns.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-	shUpdateData()
+	ns.updateData()
 end
