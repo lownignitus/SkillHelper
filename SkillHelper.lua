@@ -158,6 +158,57 @@ local addon_name = "SkillHelper"
 local shFrame
 local shBarFrame
 
+-- Default saved settings. File scope so shReset can rebuild from them.
+local shDefaults = {
+	["colors"] = {
+		["full"] = 1,
+		["half"] = 0.5,
+		["maxr"] = 62/255,
+		["maxg"] = 105/255,
+		["maxb"] = 1,
+		["trainr"] = 0.7,
+		["traing"] = 0,
+		["trainb"] = 0,
+		["baser"] = 0,
+		["baseg"] = 0.7,
+		["baseb"] = 0,
+	},
+	["options"] = {
+		["shscale"] = 1,
+		["shalpha"] = 0,
+		["shLock"] = true,
+		["shMouseOver"] = false,
+		["shHidden"] = false,
+		--["shlHidden"] = true,
+		["shcHidden"] = true,
+		["shPrim1"] = true,
+		["shPrim2"] = true,
+		["shArch"] = true,
+		["shFish"] = true,
+		["shCook"] = true,
+		["shAid"] = true,
+		["shRev"] = false,
+		["shDB"] = { hide = false },
+		["shNewLayout"] = true,
+	}
+}
+
+-- Copy every key of src into dst where dst lacks it or holds another
+-- type, recursing into tables. Creates dst when it is not a table, so
+-- shSVCheck(shDefaults, nil) returns a fresh deep copy of the defaults.
+local function shSVCheck(src, dst)
+	if type(src) ~= "table" then return {} end
+	if type(dst) ~= "table" then dst = {} end
+	for k, v in pairs(src) do
+		if type(v) == "table" then
+			dst[k] = shSVCheck(v,dst[k])
+		elseif type(v) ~= type(dst[k]) then
+			dst[k] = v
+		end
+	end
+	return dst
+end
+
 -- RegisterEvent table
 local shEvents_table = {}
 
@@ -177,55 +228,7 @@ function shEvents_table.eventFrame:ADDON_LOADED(AddOn)
 	-- Unregister ADDON_LOADED, reduce cpu lag
 	shEvents_table.eventFrame:UnregisterEvent("ADDON_LOADED")
 	
-	-- Defaults
-	local defaults = {
-		["colors"] = {
-			["full"] = 1,
-			["half"] = 0.5,
-	 		["maxr"] = 62/255,
-			["maxg"] = 105/255,
-			["maxb"] = 1,
-			["trainr"] = 0.7,
-			["traing"] = 0,
-			["trainb"] = 0,
-			["baser"] = 0,
-			["baseg"] = 0.7,
-			["baseb"] = 0,
-		},
-		["options"] = {
-			["shscale"] = 1,
-			["shalpha"] = 0,
-			["shLock"] = true,
-			["shMouseOver"] = false,
-			["shHidden"] = false,
-			--["shlHidden"] = true,
-			["shcHidden"] = true,
-			["shPrim1"] = true,
-			["shPrim2"] = true,
-			["shArch"] = true,
-			["shFish"] = true,
-			["shCook"] = true,
-			["shAid"] = true,
-			["shRev"] = false,
-			["shDB"] = { hide = false },
-			["shNewLayout"] = true,
-		}
-	}
-	
-	local function shSVCheck(src, dst)
-		if type(src) ~= "table" then return {} end
-		if type(dst) ~= "table" then dst = {} end
-		for k, v in pairs(src) do
-			if type(v) == "table" then
-				dst[k] = shSVCheck(v,dst[k])
-			elseif type(v) ~= type(dst[k]) then
-				dst[k] = v
-			end
-		end
-		return dst
-	end
-
-	shSettings = shSVCheck(defaults, shSettings)
+	shSettings = shSVCheck(shDefaults, shSettings)
 
 -- Initialize Main Frame
 	shMainFrame()
@@ -363,13 +366,20 @@ function shMainFrame()
 end
 
 function shEvents_table.eventFrame:SKILL_LINES_CHANGED()
---	print("Skill Change")
-	if not InCombatLockdown() then
-		shUpdateData()
-	end
+	shUpdateData()
+end
+
+-- Registered only while an update is waiting on combat to end.
+function shEvents_table.eventFrame:PLAYER_REGEN_ENABLED()
+	shEvents_table.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	shUpdateData()
 end
 
 -- Skill Helper Options
+-- The category Settings.RegisterCanvasLayoutCategory returns. Kept so
+-- shOption can open the panel by ID, which Settings.OpenToCategory needs.
+local shOptionsCategory
+
 function shOptionsInit()
 	local shOptions = CF("Frame", nil, SettingsPanel.Container);
 	local panelWidth = SettingsPanel.Container:GetWidth() -- ~623
@@ -417,10 +427,8 @@ function shOptionsInit()
 	date:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 	local author = createfont("GameFontNormal", "Author: " .. C_AddOns.GetAddOnMetadata(addon_name, "Author"))
 	author:SetPoint("TOPLEFT", date, "BOTTOMLEFT", 0, -8)
-	local maintainer = createfont("GameFontNormal", "Maintainer: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Maintainer"))
-	maintainer:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
 	local website = createfont("GameFontNormal", "Website: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Website"))
-	website:SetPoint("TOPLEFT", maintainer, "BOTTOMLEFT", 0, -8)
+	website:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
 	local desc = createfont("GameFontHighlight", C_AddOns.GetAddOnMetadata(addon_name, "Notes"))
 	desc:SetPoint("TOPLEFT", website, "BOTTOMLEFT", 0, -8)
 
@@ -474,7 +482,7 @@ function shOptionsInit()
 	shFishOpt:SetScript("OnClick", function(self) shFishToggle() end)
 
 	-- Toggle Cooking Profession bar
-	local shCookpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
+	local shCookOpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
 
 	shCookOpt:SetScript("OnClick", function(self) shCookToggle() end)
 
@@ -539,7 +547,7 @@ function shOptionsInit()
 	shScaleDisplay:SetText(shSettings.options.shscale)
 
 	shScale:SetScript("OnValueChanged", function(self, value)
-		value = floor(value/0.05)*0.05
+		value = Round(value * 20) / 20
 		shFrame:SetScale(value)
 		shSettings.options.shscale = value
 		shScaleDisplay:SetText(shSettings.options.shscale)
@@ -575,7 +583,7 @@ function shOptionsInit()
 	shAlphaDisplay:SetText(shSettings.options.shalpha)
 
 	shAlpha:SetScript("OnValueChanged", function(self, value)
-		value = floor(value/0.05)*0.05
+		value = Round(value * 20) / 20
 		shSettings.options.shalpha = value
 		if shSettings.options.shMouseOver == true then
 			shFrame:SetAlpha(shSettings.options.shalpha)
@@ -584,31 +592,21 @@ function shOptionsInit()
 	--	print(shSettings.options.shalpha)
 	end);
 
-	shOptions.refresh = function()
-	--	print("refresh")
+	-- The Settings panel calls these on a canvas frame by name:
+	-- OnRefresh each time the panel is shown, OnDefault when defaults are
+	-- applied. The panel shows and hides the frame itself.
+	function shOptions:OnRefresh()
 		shScale:SetValue(shSettings.options.shscale);
 		shAlpha:SetValue(shSettings.options.shalpha);
 	end
 
-	function shOptions.okay()
-		shOptions:Hide();
-	end
-
-	function shOptions.cancel()
-		shOptions:Hide();
-	end
-
-	function shOptions.default()
+	function shOptions:OnDefault()
 		shReset();
 	end
 
 	-- add the Options panel to the Blizzard list
-	if InterfaceOptions_AddCategory then
-		InterfaceOptions_AddCategory(shOptions)
-	else
-		local category, layout = _G.Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
-		_G.Settings.RegisterAddOnCategory(category)
-	end
+	shOptionsCategory = Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
+	Settings.RegisterAddOnCategory(shOptionsCategory)
 	-- End Skill Helper Options
 end
 
@@ -620,6 +618,10 @@ local bars = {}
 
 function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
 	local name2, iconID2
+	-- The gathering professions overwrite name with their journal spell's
+	-- name below, so keep the profession's own name for the bars table key
+	-- and the bar text. shCleanUp matches bars to professions by this name.
+	local profName = name
 	--name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, twwCap, y
 --	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
 	if shSettings.options.shRev == false then
@@ -737,11 +739,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		end
 
 		-- Add to the array
-		if skillLine == 356 then
-			bars[name2] = bar
-		else
-			bars[name] = bar
-		end
+		bars[profName] = bar
 	else --if bar exists
 		bar:ClearAllPoints()
 	end
@@ -754,17 +752,17 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	elseif rank == maxRank then -- set maxed skill level bar royal blue
 		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	else -- otherwise keep bar green
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	end
 
 	shFrame:SetHeight((y - 27)* -1)
@@ -772,6 +770,12 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 end
 
 function shUpdateData()
+	-- The bars carry secure action buttons, which can't be created, moved
+	-- or shown in combat. Defer the whole update until combat ends.
+	if InCombatLockdown() then
+		shEvents_table.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return
+	end
 	
 	-- Capture the SkillIndes for the players Professions
 	local prof1, prof2, archaeology, fishing, cooking = GetProfessions()
@@ -804,16 +808,17 @@ function shUpdateData()
 	end
 
 --	table.foreach(profs, print)
-	local skillCap
 	for k, v in pairs(profs) do
+		-- Fetch the details for each Profession
+		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
+		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
+		-- Pick the cap only once skillLine holds this profession's ID.
+		local skillCap
 		if skillLine == 794 then
 			skillCap = shSkillCaps.archCap
 		else
 			skillCap = shSkillCaps.twwCap
 		end
-		-- Fetch the details for each Profession
-		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
-		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
 		shDrawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
 		y = y - 18
@@ -1190,23 +1195,23 @@ function shLocker()
 end
 
 function shReset()
+	shSettings = shSVCheck(shDefaults, nil)
+	-- LibDBIcon keeps a reference to the old shDB table; point it at the new one.
+	if icon then
+		icon:Refresh("SkillHelper", shSettings.options.shDB)
+	end
+	shFrame:ClearAllPoints()
 	shFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-	shSettings = defaults
-	ChatFrame1:AddMessage("Skill Helper Reset!")
+	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
 end
 
 function shOption()
-	if Settings then
-		Settings.OpenToCategory("|cff00ff00Skill Helper|r")
-	elseif InterfaceOptionsFrame_OpenToCategory then		
-		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
-		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
-	end
+	Settings.OpenToCategory(shOptionsCategory:GetID())
 end
 
 function shInfo()
 	ChatFrame1:AddMessage(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
-	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author") .. " / Maintainer: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "X-Maintainer"))
+	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
 end
 
 function shMMToggle()
@@ -1250,7 +1255,6 @@ function shMiniMap()
 			tt:AddLine(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
 			tt:AddDoubleLine("-------------------------", " ")
 			tt:AddLine("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
-			tt:AddLine("Maintainer: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "X-Maintainer"))
 			tt:AddLine("|r  Left-Click to toggle window")
 			tt:AddLine("|r  Shift+Left-Click to change Layout")
 			tt:AddLine("|r  Right-Click to toggle lock")
