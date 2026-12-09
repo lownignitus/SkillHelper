@@ -8,153 +8,8 @@
 -- private table (ns) shared by all of those files.
 local addonName, ns = ...
 
--- GLOBALS [ID is aka skillLine in GetProfessionInfo]
-local shSkillNames = { 
-				["_165"] = {
-					["enName"] = "Leatherworking",
-					["Icon"] = "inv_misc_armorkit_17",
-					["IconID"] = 133611,
-				},
-				["_164"] = {
-					["enName"] = "Blacksmithing",
-					["Icon"] = "trade_blacksmithing",
-					["IconID"] = 136241,
-				},
-				["_171"] = {
-					["enName"] = "Alchemy",
-					["Icon"] = "trade_alchemy",
-					["IconID"] = 136240,
-				},
-				["_182"] = {
-					["enName"] = "Herbalism",
-					["skill"] = "Herb Gathering",
-					["Icon"] = "spell_nature_naturetouchgrow",
-					["IconID"] = 136065,
-					["Spells"] = {
-						["Name"] = "Herbalism Journal",
-						["ID"] = 193290,
-						["Icon"] = "inv_misc_bag_18",
-						["IconID"] = 133651,
-					},
-				},
-				["_185"] = {
-					["enName"] = "Cooking",
-					["Icon"] = "inv_misc_food_15",
-					["IconID"] = 133971,
-					["Spells"] = {
-						["Name"] = "Cooking Fire",
-						["ID"] = 818,
-						["Icon"] = "spell_fire_fire",
-						["IconID"] = 135805,
-					},
-				},
-				["_186"] = {
-					["enName"] = "Mining",
-					["Icon"] = "trade_mining",
-					["IconID"] = 136248,
-					["Spells"] = {
-						["Name"] = "Mining Journal",
-						["ID"] = 2656,
-						["Icon"] = "spell_fire_flameblades",
-						["IconID"] = 135811,
-					},
-				},
-				["_197"] = {
-					["enName"] = "Tailoring",
-					["Icon"] = "trade_tailoring",
-					["IconID"] = 136249,
-				},
-				["_202"] = {
-					["enName"] = "Engineering",
-					["Icon"] = "trade_engineering",
-					["IconID"] = 136243,
-				},
-				["_333"] = {
-					["enName"] = "Enchanting",
-					["Icon"] = "trade_engraving",
-					["IconID"] = 136244,
-					["Spells"] = {
-						["Name"] = "Disenchant",
-						["ID"] = 13262,
-						["Icon"] = "inv_enchant_disenchant",
-						["IconID"] = 132853,
-					},
-				},
-				["_356"] = {
-					["enName"] = "Fishing",
-					["Icon"] = "trade_fishing",
-					["IconID"] = 136245,
-					["Spells"] = {
-						["Name"] = "Fishing Journal",
-						["ID"] = 271990,
-						["Icon"] = "achievement_profession_fishing_northrendangler",
-						["IconID"] = 236574,
-					},
-				},
-				["_393"] = {
-					["enName"] = "Skinning",
-					["Icon"] = "inv_misc_pelt_wolf_01",
-					["IconID"] = 134366,
-					["Spells"] = {
-						["Name"] = "Skinning Journal",
-						["ID"] = 194174,
-						["Icon"] = "inv_misc_skinningknife",
-						["IconID"] = 463557,
-					},
-				},
-				["_755"] = {
-					["enName"] = "Jewelcrafting",
-					["Icon"] = "inv_misc_gem_01",
-					["IconID"] = 134071,
-					["Spells"] = {
-						["Name"] = "Prospecting",
-						["ID"] = 31252,
-						["Icon"] = "inv_misc_gem_bloodgem_01",
-						["IconID"] = 134081,
-					},
-				},
-				["_773"] = {
-					["enName"] = "Inscription",
-					["Icon"] = "inv_inscription_tradeskill01",
-					["IconID"] = 237171,
-					["Spells"] = {
-						["Name"] = "Milling",
-						["ID"] = 51005,
-						["Icon"] = "ability_miling",
-						["IconID"] = 236229,
-					},
-				},
-				["_794"] = {
-					["enName"] = "Archaeology",
-					["Icon"] = "trade_archaeology",
-					["IconID"] = 441139,
-					["Spells"] = {
-						["Name"] = "Survey",
-						["ID"] = 80451,
-						["Icon"] = "inv_misc_shovel_01",
-						["IconID"] = 134435,
-					},
-				}				
-			}
-
-local shSkillCaps = {
-	["SKILLCAP"] = 0,
-	["classicCap"] = 300,
-	["bcNRCataMopCap"] = 75,
-	["archCap"] = 150,
-	["wodLegionCap"] = 150,
-	["bfa"] = 175,
-	["slFish"] = 200,
-	["slGather"] = 150,
-	["slAlch"] = 175,
-	["slCraft"] = 100,
-	["slCook"] = 75,
-	["twwCap"] = 100,
-}
 local y = -19
 local imgFolder = "Interface\\ICONS\\"
-local shFrameBG = { bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background.blp", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border.blp", tile = true, tileSize = 32, edgeSize = 16, insets = {left = 3, right = 3, top = 3, bottom = 3}}
-local shBarBG = { bgFile = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}}
 SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
 
 -- Default saved settings. File scope so shReset can rebuild from them.
@@ -239,7 +94,7 @@ function shMainFrame()
 	ns.frame = CreateFrame("Frame", "shFrame", UIParent, "BackdropTemplate")
 	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
 	ns.frame:SetFrameStrata("BACKGROUND")
-	ns.frame:SetBackdrop(shFrameBG)
+	ns.frame:SetBackdrop(ns.frameBG)
 	if shSettings.options.shNewLayout == true then
 		ns.frame:SetSize(208, 36)
 	else
@@ -649,7 +504,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar:SetFrameStrata("BACKGROUND")
 		bar:SetPoint("TOPLEFT", ns.barFrame, "TOPLEFT", barx, y)
 		bar:SetSize(160,18)
-		bar:SetBackdrop(shBarBG)
+		bar:SetBackdrop(ns.barBG)
 		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
 		bar:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
@@ -804,9 +659,9 @@ function shUpdateData()
 		-- Pick the cap only once skillLine holds this profession's ID.
 		local skillCap
 		if skillLine == 794 then
-			skillCap = shSkillCaps.archCap
+			skillCap = ns.skillCaps.archCap
 		else
-			skillCap = shSkillCaps.twwCap
+			skillCap = ns.skillCaps.twwCap
 		end
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
 		shDrawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
@@ -938,86 +793,86 @@ function shGetButton(skillLine, spellNum)
 	local iconName, iconID
 	if skillLine == 794 then -- Archaeology
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._794.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._794.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._794.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._794.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 171 then -- Alchemy
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._171.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._171.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._171.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._171.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 164 then -- Blacksmithing
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._164.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._164.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._164.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._164.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 185 then -- Cooking
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._185.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._185.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._185.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._185.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 333 then -- Enchanting
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._333.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._333.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._333.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._333.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 202 then -- Engineering
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._202.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._202.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._202.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._202.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 356 then -- Fishing
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._356.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._356.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._356.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._356.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 182 then -- Herbalism
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._182.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._182.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._182.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._182.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 773 then -- Inscription
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._773.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._773.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._773.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._773.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 755 then -- Jewelcrafting
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._755.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._755.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._755.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._755.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 165 then -- Leatherworking
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._165.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._165.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._165.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._165.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 186 then -- Mining
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._186.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._186.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._186.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._186.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 393 then -- Skinning
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._393.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._393.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._393.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._393.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 197 then -- Tailoring
 		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(shSkillNames._197.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(shSkillNames._197.Spells.ID)
+			iconName = C_Spell.GetSpellName(ns.skillNames._197.Spells.ID)
+			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._197.Spells.ID)
 			return iconName, iconID
 		end
 	end
