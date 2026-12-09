@@ -589,21 +589,15 @@ function shOptionsInit()
 	--	print(shSettings.options.shalpha)
 	end);
 
-	shOptions.refresh = function()
-	--	print("refresh")
+	-- The Settings panel calls these on a canvas frame by name:
+	-- OnRefresh each time the panel is shown, OnDefault when defaults are
+	-- applied. The panel shows and hides the frame itself.
+	function shOptions:OnRefresh()
 		shScale:SetValue(shSettings.options.shscale);
 		shAlpha:SetValue(shSettings.options.shalpha);
 	end
 
-	function shOptions.okay()
-		shOptions:Hide();
-	end
-
-	function shOptions.cancel()
-		shOptions:Hide();
-	end
-
-	function shOptions.default()
+	function shOptions:OnDefault()
 		shReset();
 	end
 
