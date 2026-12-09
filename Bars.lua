@@ -145,8 +145,8 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 	bar:SetValue((rank + rankModifier)/maxRank)
 
 	if	rank >= maxRank - 25 and maxRank < SKILLCAP then
-		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.half)
+		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.full)
+		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.half)
 		
 		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	elseif rank == maxRank then -- set maxed skill level bar royal blue
