@@ -1,0 +1,171 @@
+-- Title: Skill Helper
+-- Author: JerichoHM, LownIgnitus
+-- Desc: Saved settings defaults, the slash command and the toggles behind them
+
+local addonName, ns = ...
+
+SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
+
+-- Every chat message goes through here, prefixed with the addon's name.
+-- print writes to DEFAULT_CHAT_FRAME, the player's main chat window,
+-- which is not always ChatFrame1.
+function ns.print(msg)
+	print("|cff71C671Skill Helper:|r " .. msg)
+end
+
+-- Default saved settings. File scope so ns.reset can rebuild from them.
+ns.defaults = {
+	["colors"] = {
+		["full"] = 1,
+		["half"] = 0.5,
+		["maxr"] = 62/255,
+		["maxg"] = 105/255,
+		["maxb"] = 1,
+		["trainr"] = 0.7,
+		["traing"] = 0,
+		["trainb"] = 0,
+		["baser"] = 0,
+		["baseg"] = 0.7,
+		["baseb"] = 0,
+	},
+	["options"] = {
+		["shscale"] = 1,
+		["shalpha"] = 0,
+		["shLock"] = true,
+		["shMouseOver"] = false,
+		["shHidden"] = false,
+		["shPrim1"] = true,
+		["shPrim2"] = true,
+		["shArch"] = true,
+		["shFish"] = true,
+		["shCook"] = true,
+		["shRev"] = false,
+		["shNewLayout"] = true,
+	}
+}
+
+-- Copy every key of src into dst where dst lacks it or holds another
+-- type, recursing into tables. Creates dst when it is not a table, so
+-- ns.svCheck(ns.defaults, nil) returns a fresh deep copy of the defaults.
+-- Keys in dst that src lacks are removed, so saved settings hold only
+-- the current ones: every new setting needs an entry in ns.defaults, or
+-- the next login erases it.
+function ns.svCheck(src, dst)
+	if type(src) ~= "table" then return {} end
+	if type(dst) ~= "table" then dst = {} end
+	-- Clearing a field during pairs is allowed; adding one is not.
+	for k in pairs(dst) do
+		if src[k] == nil then
+			dst[k] = nil
+		end
+	end
+	for k, v in pairs(src) do
+		if type(v) == "table" then
+			dst[k] = ns.svCheck(v,dst[k])
+		elseif type(v) ~= type(dst[k]) then
+			dst[k] = v
+		end
+	end
+	return dst
+end
+
+function SlashCmdList.SKILLHELPER(msg, Editbox)
+	if msg == "toggle" then
+		ns.toggle()
+	elseif msg == "lock" then
+		ns.locker()
+	elseif msg == "layout" then
+		ns.layoutToggle()
+	elseif msg == "options" then
+		ns.option()
+	elseif msg == "info" then
+		ns.info()
+	elseif msg == "test" then
+		ns.updateData()
+	else
+		ns.print("Type /shelper followed by:")
+		print("  |cffffd100toggle|r: show or hide the window")
+		print("  |cffffd100lock|r: lock or unlock the window's position")
+		print("  |cffffd100layout|r: switch between the new and old layouts")
+		print("  |cffffd100options|r: open the options page")
+		print("  |cffffd100info|r: show the version and authors")
+	end
+end
+
+function ns.toggle()
+	-- true for it is hidden and false for it isn't hidden
+	if shSettings.options.shHidden == false then
+		ns.frame:Hide()
+		ns.print("Window |cffff0000hidden|r!")
+		shSettings.options.shHidden = true
+	elseif shSettings.options.shHidden == true then
+		ns.frame:Show()
+		ns.print("Window |cff00ff00visible|r!")
+		shSettings.options.shHidden = false
+	end
+end
+
+-- Shows or hides one profession bar. key is the bar's setting in
+-- shSettings.options, true while the bar is shown. Its options checkbox,
+-- ns.optionChecks[key .. "Opt"], reads "Hide", so it is checked while
+-- the bar is hidden.
+function ns.toggleBar(key, label)
+	local shown = not shSettings.options[key]
+	shSettings.options[key] = shown
+	if shown then
+		ns.print(label .. " bar |cff00ff00visible|r!")
+	else
+		ns.print(label .. " bar |cffff0000hidden|r!")
+	end
+	ns.optionChecks[key .. "Opt"]:SetChecked(not shown)
+	ns.updateData()
+end
+
+function ns.revToggle()
+	if shSettings.options.shRev == true then
+		shSettings.options.shRev = false
+		ns.print("Bars aligned left.")
+		ns.updateData();
+	else
+		shSettings.options.shRev = true
+		ns.print("Bars aligned right.")
+		ns.updateData();
+	end
+end
+
+function ns.layoutToggle()
+	if shSettings.options.shNewLayout == true then
+		shSettings.options.shNewLayout = false
+		ns.print("Old layout set. Reload your UI to apply it.")
+	else
+		shSettings.options.shNewLayout = true
+		ns.print("New layout set. Reload your UI to apply it.")
+	end
+end
+
+function ns.locker()
+	-- Remember shLock is backwards. true for unlocked and false for locked
+	-- The lock button exists only in the new layout, so check for it.
+	if shSettings.options.shLock == true then
+		shSettings.options.shLock = false
+		if ns.lockButton then ns.lockButton:SetChecked(false) end
+		ns.frame:EnableMouse(false)
+		ns.print("Window |cffff0000locked|r!")
+	elseif shSettings.options.shLock == false then
+		shSettings.options.shLock = true
+		if ns.lockButton then ns.lockButton:SetChecked(true) end
+		ns.frame:EnableMouse(true)
+		ns.print("Window |cff00ff00unlocked|r!")
+	end
+end
+
+function ns.reset()
+	shSettings = ns.svCheck(ns.defaults, nil)
+	ns.frame:ClearAllPoints()
+	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+	ns.print("Settings reset. Reload your UI to apply every setting.")
+end
+
+function ns.info()
+	ns.print("Version " .. C_AddOns.GetAddOnMetadata(addonName, "Version") .. ", by " .. C_AddOns.GetAddOnMetadata(addonName, "Author"))
+end
