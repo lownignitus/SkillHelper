@@ -618,6 +618,10 @@ local bars = {}
 
 function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
 	local name2, iconID2
+	-- The gathering professions overwrite name with their journal spell's
+	-- name below, so keep the profession's own name for the bars table key
+	-- and the bar text. shCleanUp matches bars to professions by this name.
+	local profName = name
 	--name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, twwCap, y
 --	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
 	if shSettings.options.shRev == false then
@@ -735,11 +739,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		end
 
 		-- Add to the array
-		if skillLine == 356 then
-			bars[name2] = bar
-		else
-			bars[name] = bar
-		end
+		bars[profName] = bar
 	else --if bar exists
 		bar:ClearAllPoints()
 	end
@@ -752,17 +752,17 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.trainb, shSettings.colors.traing, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	elseif rank == maxRank then -- set maxed skill level bar royal blue
 		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	else -- otherwise keep bar green
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
 		
-		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	end
 
 	shFrame:SetHeight((y - 27)* -1)
