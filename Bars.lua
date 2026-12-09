@@ -4,9 +4,6 @@
 
 local addonName, ns = ...
 
--- Skills Table
-local skills = {}
-
 -- Frames Table
 local bars = {}
 
@@ -209,6 +206,8 @@ function ns.updateData()
 --	table.foreach(profs, print)
 	-- Each bar's vertical offset in the window, 18 lower for each bar
 	local y = -19
+	-- Names of the professions drawn this update, for ns.cleanUp
+	local shown = {}
 	for k, v in pairs(profs) do
 		-- Fetch the details for each Profession
 		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
@@ -224,38 +223,16 @@ function ns.updateData()
 		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
 		y = y - 18
 
-		tinsert( skills, name)
+		shown[name] = true
 	end
-	ns.cleanUp()
+	ns.cleanUp(shown)
 end
 
-function ns.cleanUp()
-	local match = false
-	local clnBar
-
-	for k, v in pairs(bars) do -- cycle bar names
-		for i, v in ipairs(skills) do -- cycle skill nams
-			if k == v then -- if the names match set true
-				match = true
-				break
-			else -- otherwise false
-				match = false
-			end
-		end
-
-		-- store bar to local variable
-		clnBar = bars[k]
-
-		if match == false then -- If bar and skill don't match hide bar and set to false
-			clnBar:Hide()
-			match = false
-		elseif match == true then -- If bar and skill match show
-			clnBar:Show()
-		end
-	end
-
-	while ((# skills) > 0) do -- cycle through number of skills
-		tremove( skills, 1 ) -- remove skills from the table
+-- Shows the bars of the professions drawn this update and hides the
+-- rest, such as a bar turned off in options or a profession unlearned.
+function ns.cleanUp(shown)
+	for name, bar in pairs(bars) do
+		bar:SetShown(shown[name] == true)
 	end
 end
 
