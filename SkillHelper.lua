@@ -370,6 +370,10 @@ function shEvents_table.eventFrame:SKILL_LINES_CHANGED()
 end
 
 -- Skill Helper Options
+-- The category Settings.RegisterCanvasLayoutCategory returns. Kept so
+-- shOption can open the panel by ID, which Settings.OpenToCategory needs.
+local shOptionsCategory
+
 function shOptionsInit()
 	local shOptions = CF("Frame", nil, SettingsPanel.Container);
 	local panelWidth = SettingsPanel.Container:GetWidth() -- ~623
@@ -604,8 +608,8 @@ function shOptionsInit()
 	if InterfaceOptions_AddCategory then
 		InterfaceOptions_AddCategory(shOptions)
 	else
-		local category, layout = _G.Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
-		_G.Settings.RegisterAddOnCategory(category)
+		shOptionsCategory = _G.Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
+		_G.Settings.RegisterAddOnCategory(shOptionsCategory)
 	end
 	-- End Skill Helper Options
 end
@@ -1195,7 +1199,7 @@ end
 
 function shOption()
 	if Settings then
-		Settings.OpenToCategory("|cff00ff00Skill Helper|r")
+		Settings.OpenToCategory(shOptionsCategory:GetID())
 	elseif InterfaceOptionsFrame_OpenToCategory then		
 		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
 		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
