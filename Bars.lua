@@ -14,6 +14,7 @@ local bars = {}
 
 function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
 	local name2, iconID2
+	local barx, btnax, btnbx
 	-- The gathering professions overwrite name with their journal spell's
 	-- name below, so keep the profession's own name for the bars table key
 	-- and the bar text. shCleanUp matches bars to professions by this name.
@@ -67,7 +68,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 
 		-- The text on the Skill Bar
 		local barTxt = bar:CreateFontString(nil, "ARTWORK");
-		isValid = barTxt:SetFont("Fonts\\FRIZQT__.TTF", 10);
+		barTxt:SetFont("Fonts\\FRIZQT__.TTF", 10);
 		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
 		bar.text = barTxt
 
@@ -75,7 +76,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
 
 		-- The first button on the skills action bar
-		local barBtn1 = CreateFrame("Button", barBtn1, bar, "SecureActionButtonTemplate");
+		local barBtn1 = CreateFrame("Button", nil, bar, "SecureActionButtonTemplate");
 		barBtn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0);
 		barBtn1:SetSize(18,18);
 		barBtn1:SetMouseClickEnabled(true);
@@ -113,7 +114,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 			elseif skillLine == 202 then
 				--Engineering Do nothing
 			else
-				local barBtn2 = CreateFrame("Button", barBtn2, barBtn1, "SecureActionButtonTemplate");
+				local barBtn2 = CreateFrame("Button", nil, barBtn1, "SecureActionButtonTemplate");
 				barBtn2:SetPoint("TOPLEFT", barBtn1, "TOPRIGHT", btnbx, 0);
 				barBtn2:SetSize(18,18);
 				barBtn2:SetMouseClickEnabled(true);
@@ -261,85 +262,85 @@ function shGetButton(skillLine, spellNum)
 	if skillLine == 794 then -- Archaeology
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._794.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._794.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._794.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 171 then -- Alchemy
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._171.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._171.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._171.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 164 then -- Blacksmithing
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._164.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._164.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._164.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 185 then -- Cooking
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._185.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._185.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._185.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 333 then -- Enchanting
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._333.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._333.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._333.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 202 then -- Engineering
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._202.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._202.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._202.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 356 then -- Fishing
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._356.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._356.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._356.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 182 then -- Herbalism
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._182.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._182.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._182.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 773 then -- Inscription
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._773.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._773.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._773.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 755 then -- Jewelcrafting
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._755.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._755.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._755.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 165 then -- Leatherworking
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._165.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._165.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._165.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 186 then -- Mining
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._186.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._186.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._186.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 393 then -- Skinning
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._393.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._393.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._393.Spells.ID)
 			return iconName, iconID
 		end
 	elseif skillLine == 197 then -- Tailoring
 		if spellNum == 2 then
 			iconName = C_Spell.GetSpellName(ns.skillNames._197.Spells.ID)
-			iconID, _ = C_Spell.GetSpellTexture(ns.skillNames._197.Spells.ID)
+			iconID = C_Spell.GetSpellTexture(ns.skillNames._197.Spells.ID)
 			return iconName, iconID
 		end
 	end

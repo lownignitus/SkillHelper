@@ -61,7 +61,7 @@ function shOptionsInit()
 	desc:SetPoint("TOPLEFT", website, "BOTTOMLEFT", 0, -8)
 
 	-- Misc Options Frame
-	local shMiscFrame = CreateFrame("Frame", SHMiscFrame, shOptions, "BackdropTemplate")
+	local shMiscFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
 	shMiscFrame:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -8)
 	shMiscFrame:SetBackdrop(shOptionsBG)
 	shMiscFrame:SetSize(240, 240)
@@ -136,7 +136,7 @@ function shOptionsInit()
 
 	-- Button text
 	local reloadTxt = reloadBtn:CreateFontString(nil, "ARTWORK");
-	isValid = reloadTxt:SetFontObject("GameFontNormal");
+	reloadTxt:SetFontObject("GameFontNormal");
 	reloadTxt:SetPoint("CENTER", reloadBtn, "CENTER", 0, 0);
 	reloadBtn.text = reloadTxt
 	reloadBtn.text:SetText("Reload")
