@@ -98,12 +98,12 @@ function shPrim1Toggle()
 	if shSettings.options.shPrim1 == true then
 		shSettings.options.shPrim1 = false
 		ChatFrame1:AddMessage("First Primary Bar |cffff0000hidden|r!")
-		shPrim1Opt:SetChecked(true)
+		ns.optionChecks.shPrim1Opt:SetChecked(true)
 		shUpdateData();
 	elseif shSettings.options.shPrim1 == false then
 		shSettings.options.shPrim1 = true
 		ChatFrame1:AddMessage("First Primary Bar |cff00ff00visible|r!")
-		shPrim1Opt:SetChecked(false)
+		ns.optionChecks.shPrim1Opt:SetChecked(false)
 		shUpdateData();
 	end
 end
@@ -113,12 +113,12 @@ function shPrim2Toggle()
 	if shSettings.options.shPrim2 == false then
 		shSettings.options.shPrim2 = true
 		ChatFrame1:AddMessage("Second Primary Bar |cff00ff00visible|r!")
-		shPrim2Opt:SetChecked(false)
+		ns.optionChecks.shPrim2Opt:SetChecked(false)
 		shUpdateData();
 	elseif shSettings.options.shPrim2 == true then
 		shSettings.options.shPrim2 = false
 		ChatFrame1:AddMessage("Second Primary Bar |cffff0000hidden|r!")
-		shPrim2Opt:SetChecked(true)
+		ns.optionChecks.shPrim2Opt:SetChecked(true)
 		shUpdateData();
 	end
 end
@@ -128,12 +128,12 @@ function shArchToggle()
 	if shSettings.options.shArch == false then
 		shSettings.options.shArch = true
 		ChatFrame1:AddMessage("Archaeology Bar |cff00ff00visible|r!")
-		shArchOpt:SetChecked(false)
+		ns.optionChecks.shArchOpt:SetChecked(false)
 		shUpdateData();
 	elseif shSettings.options.shArch == true then
 		shSettings.options.shArch = false
 		ChatFrame1:AddMessage("Archaeology Bar |cffff0000hidden|r!")
-		shArchOpt:SetChecked(true)
+		ns.optionChecks.shArchOpt:SetChecked(true)
 		shUpdateData();
 	end
 end
@@ -143,12 +143,12 @@ function shFishToggle()
 	if shSettings.options.shFish == false then
 		shSettings.options.shFish = true
 		ChatFrame1:AddMessage("Fishing Bar |cff00ff00visible|r!")
-		shFishOpt:SetChecked(false)
+		ns.optionChecks.shFishOpt:SetChecked(false)
 		shUpdateData();
 	elseif shSettings.options.shFish == true then
 		shSettings.options.shFish = false
 		ChatFrame1:AddMessage("Fishing Bar |cffff0000hidden|r!")
-		shFishOpt:SetChecked(true)
+		ns.optionChecks.shFishOpt:SetChecked(true)
 		shUpdateData();
 	end
 end
@@ -158,12 +158,12 @@ function shCookToggle()
 	if shSettings.options.shCook == false then
 		shSettings.options.shCook = true
 		ChatFrame1:AddMessage("Cooking Bar |cff00ff00visible|r!")
-		shCookOpt:SetChecked(false)
+		ns.optionChecks.shCookOpt:SetChecked(false)
 		shUpdateData();
 	elseif shSettings.options.shCook == true then
 		shSettings.options.shCook = false
 		ChatFrame1:AddMessage("Cooking Bar |cffff0000hidden|r!")
-		shCookOpt:SetChecked(true)
+		ns.optionChecks.shCookOpt:SetChecked(true)
 		shUpdateData();
 	end
 end
@@ -194,12 +194,12 @@ function shLocker()
 	-- Remember shLock is backwards. true for unlocked and false for locked
 	if shSettings.options.shLock == true then
 		shSettings.options.shLock = false
-		shFrameLockButton:SetChecked(false)
+		ns.lockButton:SetChecked(false)
 		ns.frame:EnableMouse(false)
 		ChatFrame1:AddMessage("Skill Helper |cffff0000locked|r!")
 	elseif shSettings.options.shLock == false then
 		shSettings.options.shLock = true
-		shFrameLockButton:SetChecked(true)
+		ns.lockButton:SetChecked(true)
 		ns.frame:EnableMouse(true)
 		ChatFrame1:AddMessage("Skill Helper |cff00ff00unlocked|r!")
 	end

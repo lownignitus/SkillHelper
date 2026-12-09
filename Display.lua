@@ -6,6 +6,8 @@ local addonName, ns = ...
 
 function shMainFrame()
 	-- ns.frame Core UI
+	-- Keep this frame's global name. The client saves the position of a
+	-- moved frame by name, which is how the window keeps its place.
 	ns.frame = CreateFrame("Frame", "shFrame", UIParent, "BackdropTemplate")
 	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
 	ns.frame:SetFrameStrata("BACKGROUND")
@@ -31,17 +33,17 @@ function shMainFrame()
 	-- ns.frame New layout UI
 	if shSettings.options.shNewLayout == true then
 		-- Title
-		ns.frame.title = ns.frame:CreateFontString("shFrameTitle", "BACKGROUND")
+		ns.frame.title = ns.frame:CreateFontString(nil, "BACKGROUND")
 		ns.frame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
 		ns.frame.title:SetSize(125, 16)
 		ns.frame.title:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10, -3)		
-		shFrameTitle:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title") .. " " .. C_AddOns.GetAddOnMetadata(addonName, "Version"))
-		shFrameTitle:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
-		shFrameTitle:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
+		ns.frame.title:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title") .. " " .. C_AddOns.GetAddOnMetadata(addonName, "Version"))
+		ns.frame.title:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
+		ns.frame.title:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
 
 		-- Buttons (Options|Profs|Links|Lock|Close)
 		-- Close Button
-		local shFrameCloseButton = CreateFrame("Button", "shFrameCloseBtn", ns.frame, "UIPanelCloseButton")
+		local shFrameCloseButton = CreateFrame("Button", nil, ns.frame, "UIPanelCloseButton")
 		shFrameCloseButton:SetFrameStrata("LOW")
 		shFrameCloseButton:SetSize(18, 18)
 		shFrameCloseButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -2, -2)
@@ -57,7 +59,8 @@ function shMainFrame()
 												shMouseOverLeave(); end)
 
 		-- Lock Button
-		local shFrameLockButton = CreateFrame("CheckButton", "shFrameLockButton", ns.frame)
+		local shFrameLockButton = CreateFrame("CheckButton", nil, ns.frame)
+		ns.lockButton = shFrameLockButton
 		shFrameLockButton:SetFrameStrata("LOW")
 		shFrameLockButton:SetSize(18, 18)
 		shFrameLockButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, -3)
@@ -78,7 +81,7 @@ function shMainFrame()
 		shFrameLockButton:SetCheckedTexture("Interface\\Buttons\\LockButton-Unlocked-Up")
 
 		-- Prof Open Button
-		local shFrameProfsButton = CreateFrame("Button", "shFrameProfsButton", ns.frame)
+		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameProfsButton:SetFrameStrata("LOW")
 		shFrameProfsButton:SetSize(18, 19)
 		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -26, 1) -- -42, 1
@@ -98,7 +101,7 @@ function shMainFrame()
 		shFrameProfsButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 
 		-- Options Open Button
-		local shFrameOptionsButton = CreateFrame("Button", "shFrameOptionsButton", ns.frame)
+		local shFrameOptionsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameOptionsButton:SetFrameStrata("LOW")
 		shFrameOptionsButton:SetSize(12, 12)
 		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -42, -6) -- -59, -6
@@ -118,7 +121,7 @@ function shMainFrame()
 	end
 
 	-- ns.barFrame
-	ns.barFrame = CreateFrame("Frame", "shBarFrame", ns.frame)
+	ns.barFrame = CreateFrame("Frame", nil, ns.frame)
 	ns.barFrame:SetSize(200, 26)
 	if shSettings.options.shNewLayout == true then
 		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
@@ -135,12 +138,12 @@ function shInitialize()
 	if shSettings.options.shLock == true then
 		ns.frame:EnableMouse(true)
 		if shSettings.options.shNewLayout == true then
-			shFrameLockButton:SetChecked(true)
+			ns.lockButton:SetChecked(true)
 		end
 	else
 		ns.frame:EnableMouse(false)
 		if shSettings.options.shNewLayout == true then
-			shFrameLockButton:SetChecked(false)
+			ns.lockButton:SetChecked(false)
 		end
 	end
 			
@@ -151,52 +154,52 @@ function shInitialize()
 	end			
 	
 	if shSettings.options.shMouseOver == true then
-		shMouseOverOpt:SetChecked(true)
+		ns.optionChecks.shMouseOverOpt:SetChecked(true)
 		ns.frame:SetAlpha(shSettings.options.shalpha)
 	else
-		shMouseOverOpt:SetChecked(false)
+		ns.optionChecks.shMouseOverOpt:SetChecked(false)
 	end
 
 	if shSettings.options.shPrim1 == true then
-		shPrim1Opt:SetChecked(false)
+		ns.optionChecks.shPrim1Opt:SetChecked(false)
 	else
-		shPrim1Opt:SetChecked(true)
+		ns.optionChecks.shPrim1Opt:SetChecked(true)
 	end
 
 	if shSettings.options.shPrim2 == true then
-		shPrim2Opt:SetChecked(false)
+		ns.optionChecks.shPrim2Opt:SetChecked(false)
 	else
-		shPrim2Opt:SetChecked(true)
+		ns.optionChecks.shPrim2Opt:SetChecked(true)
 	end
 
 	if shSettings.options.shArch == true then
-		shArchOpt:SetChecked(false)
+		ns.optionChecks.shArchOpt:SetChecked(false)
 	else
-		shArchOpt:SetChecked(true)
+		ns.optionChecks.shArchOpt:SetChecked(true)
 	end
 
 	if shSettings.options.shFish == true then
-		shFishOpt:SetChecked(false)
+		ns.optionChecks.shFishOpt:SetChecked(false)
 	else
-		shFishOpt:SetChecked(true)
+		ns.optionChecks.shFishOpt:SetChecked(true)
 	end
 
 	if shSettings.options.shCook == true then
-		shCookOpt:SetChecked(false)
+		ns.optionChecks.shCookOpt:SetChecked(false)
 	else
-		shCookOpt:SetChecked(true)
+		ns.optionChecks.shCookOpt:SetChecked(true)
 	end
 
 	if shSettings.options.shRev == false then
-		shRevOpt:SetChecked(false)
+		ns.optionChecks.shRevOpt:SetChecked(false)
 	else
-		shRevOpt:SetChecked(true)
+		ns.optionChecks.shRevOpt:SetChecked(true)
 	end
 
 	if shSettings.options.shNewLayout == true then
-		shLayoutOpt:SetChecked(true)
+		ns.optionChecks.shLayoutOpt:SetChecked(true)
 	else
-		shLayoutOpt:SetChecked(false)
+		ns.optionChecks.shLayoutOpt:SetChecked(false)
 	end
 
 	shUpdateData()

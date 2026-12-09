@@ -36,8 +36,12 @@ function shOptionsInit()
 	end
 
 	-- Special thanks to Hugh & Simca for checkbox creation 
-	local function createcheckbox(text, cx, cy, anchorPoint, relativeto, relativePoint, xoff, yoff, frameName, font)
-		local checkbox = CreateFrame("CheckButton", frameName, shOptions, "UICheckButtonTemplate")
+	-- key stores the checkbox in ns.optionChecks, so the toggles in
+	-- other files can update it without a global frame name.
+	ns.optionChecks = {}
+	local function createcheckbox(text, cx, cy, anchorPoint, relativeto, relativePoint, xoff, yoff, key, font)
+		local checkbox = CreateFrame("CheckButton", nil, shOptions, "UICheckButtonTemplate")
+		ns.optionChecks[key] = checkbox
 		checkbox:SetPoint(anchorPoint, relativeto, relativePoint, xoff, yoff)
 		checkbox:SetSize(cx, cy)
 		local checkfont = font or "GameFontNormal"
@@ -128,7 +132,7 @@ function shOptionsInit()
 	revDesc:SetPoint("TOPLEFT", shRevOpt, "BOTTOMLEFT", 35, 0)
 
 	-- Reload button for Reverse
-	local reloadBtn = CreateFrame("Button", "Reload", shMiscFrame, "UIPanelButtonTemplate")
+	local reloadBtn = CreateFrame("Button", nil, shMiscFrame, "UIPanelButtonTemplate")
 	reloadBtn:SetSize(54, 18)
 	reloadBtn:SetPoint("TOPLEFT", revDesc, "TOPRIGHT", 10, 4)
 
@@ -142,26 +146,26 @@ function shOptionsInit()
 	reloadBtn.text:SetText("Reload")
 
 	-- Scale Frame
-	local shScaleFrame = CreateFrame("Frame", "SHScaleFrame", shOptions, "BackdropTemplate")
+	local shScaleFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
 	shScaleFrame:SetPoint("TOPLEFT", shMiscFrame, "TOPRIGHT", 8, 0)
 	shScaleFrame:SetBackdrop(shOptionsBG)
 	shScaleFrame:SetSize(150, 75)
 
 	-- Skill Helper Scale
-	local shScale = CreateFrame("Slider", "SHScale", shScaleFrame, "OptionsSliderTemplate")
+	local shScale = CreateFrame("Slider", nil, shScaleFrame, "OptionsSliderTemplate")
 	shScale:SetSize(120, 16)
 	shScale:SetOrientation('HORIZONTAL')
 	shScale:SetPoint("TOP", shScaleFrame, "TOP", 0, -25)
 
-	_G[shScale:GetName() .. 'Low']:SetText('0.5') -- Sets left side of slider text [default is "Low"]
-	_G[shScale:GetName() .. 'High']:SetText('1.5') -- Sets right side of slider text [default is "High"]
-	_G[shScale:GetName() .. 'Text']:SetText('|cffFFCC00Scale|r') -- Sets the title text [top-center of slider]
+	shScale.Low:SetText('0.5') -- Sets left side of slider text [default is "Low"]
+	shScale.High:SetText('1.5') -- Sets right side of slider text [default is "High"]
+	shScale.Text:SetText('|cffFFCC00Scale|r') -- Sets the title text [top-center of slider]
 
 	shScale:SetMinMaxValues(0.5, 1.5)
 	shScale:SetValueStep(0.05);
 
 	-- Scale Display Editbox
-	local shScaleDisplay = CreateFrame("Editbox", "SHScaleDisplay", shScaleFrame, "InputBoxTemplate")
+	local shScaleDisplay = CreateFrame("Editbox", nil, shScaleFrame, "InputBoxTemplate")
 	shScaleDisplay:SetSize(32, 16)
 	shScaleDisplay:ClearAllPoints()
 	shScaleDisplay:SetPoint("TOP", shScale, "BOTTOM", 0, -10)
@@ -178,26 +182,26 @@ function shOptionsInit()
 	end);
 
 	-- Alpha Frame
-	local shAlphaFrame = CreateFrame("Frame", "SHAlphaFrame", shOptions, "BackdropTemplate")
+	local shAlphaFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
 	shAlphaFrame:SetPoint("TOPLEFT", shScaleFrame, "TOPRIGHT", 8, 0)
 	shAlphaFrame:SetBackdrop(shOptionsBG)
 	shAlphaFrame:SetSize(150, 75)
 
 	-- Skill Helper Alpha
-	local shAlpha = CreateFrame("Slider", "SHAlpha", shAlphaFrame, "OptionsSliderTemplate")
+	local shAlpha = CreateFrame("Slider", nil, shAlphaFrame, "OptionsSliderTemplate")
 	shAlpha:SetSize(120, 16)
 	shAlpha:SetOrientation('HORIZONTAL')
 	shAlpha:SetPoint("TOP", shAlphaFrame, "TOP", 0, -25)
 
-	_G[shAlpha:GetName() .. 'Low']:SetText('0') -- Sets left side of slider text [default is "Low"]
-	_G[shAlpha:GetName() .. 'High']:SetText('1') -- Sets right side of slider text [default is "High"]
-	_G[shAlpha:GetName() .. 'Text']:SetText('|cffFFCC00Minimum Alpha|r') -- Sets the title text [top-center of slider]
+	shAlpha.Low:SetText('0') -- Sets left side of slider text [default is "Low"]
+	shAlpha.High:SetText('1') -- Sets right side of slider text [default is "High"]
+	shAlpha.Text:SetText('|cffFFCC00Minimum Alpha|r') -- Sets the title text [top-center of slider]
 
 	shAlpha:SetMinMaxValues(0, 1)
 	shAlpha:SetValueStep(0.05);
 
 	-- Alpha Display Editbox
-	local shAlphaDisplay = CreateFrame("Editbox", "SHScaleDisplay", shAlphaFrame, "InputBoxTemplate")
+	local shAlphaDisplay = CreateFrame("Editbox", nil, shAlphaFrame, "InputBoxTemplate")
 	shAlphaDisplay:SetSize(32, 16)
 	shAlphaDisplay:ClearAllPoints()
 	shAlphaDisplay:SetPoint("TOP", shAlpha, "BOTTOM", 0, -10)
