@@ -1,8 +1,6 @@
 -- Title: Skill Helper
--- Author: JerichoHM
--- Maintainer: LownIgnitus
--- Version: 5.0.51
--- Desc: A simple addon for tracking and using skills
+-- Author: JerichoHM, LownIgnitus
+-- Desc: Loads the saved settings, builds the UI on ADDON_LOADED and handles events
 
 -- WoW passes every file listed in the TOC the addon's folder name and one
 -- private table (ns) shared by all of those files.
