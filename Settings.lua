@@ -6,6 +6,13 @@ local addonName, ns = ...
 
 SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
 
+-- Every chat message goes through here, prefixed with the addon's name.
+-- print writes to DEFAULT_CHAT_FRAME, the player's main chat window,
+-- which is not always ChatFrame1.
+function ns.print(msg)
+	print("|cff71C671Skill Helper:|r " .. msg)
+end
+
 -- Default saved settings. File scope so ns.reset can rebuild from them.
 ns.defaults = {
 	["colors"] = {
@@ -70,13 +77,12 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 	elseif msg == "test" then
 		ns.updateData()
 	else
-		ChatFrame1:AddMessage("|cff71C671Skill Helper Slash Commands|r")
-		ChatFrame1:AddMessage("|cff71C671type /SHelper followed by:|r")
-		ChatFrame1:AddMessage("|cff71C671  -- toggle to toggle the addon hidden state|r")
-		ChatFrame1:AddMessage("|cff71C671  -- lock to toggle locking|r")
-		ChatFrame1:AddMessage("|cff71C671  -- layout to switch between old and new layouts|r")
-		ChatFrame1:AddMessage("|cff71C671  -- options to open addon options|r")
-		ChatFrame1:AddMessage("|cff71C671  -- info to view current build information|r")
+		ns.print("Type /shelper followed by:")
+		print("  |cffffd100toggle|r: show or hide the window")
+		print("  |cffffd100lock|r: lock or unlock the window's position")
+		print("  |cffffd100layout|r: switch between the new and old layouts")
+		print("  |cffffd100options|r: open the options page")
+		print("  |cffffd100info|r: show the version and authors")
 	end
 end
 
@@ -84,11 +90,11 @@ function ns.toggle()
 	-- true for it is hidden and false for it isn't hidden
 	if shSettings.options.shHidden == false then
 		ns.frame:Hide()
-		ChatFrame1:AddMessage("Skill Helper |cffff0000hidden|r!")
+		ns.print("Window |cffff0000hidden|r!")
 		shSettings.options.shHidden = true
 	elseif shSettings.options.shHidden == true then
 		ns.frame:Show()
-		ChatFrame1:AddMessage("Skill Helper |cff00ff00visible|r!")
+		ns.print("Window |cff00ff00visible|r!")
 		shSettings.options.shHidden = false
 	end
 end
@@ -101,9 +107,9 @@ function ns.toggleBar(key, label)
 	local shown = not shSettings.options[key]
 	shSettings.options[key] = shown
 	if shown then
-		ChatFrame1:AddMessage(label .. " Bar |cff00ff00visible|r!")
+		ns.print(label .. " bar |cff00ff00visible|r!")
 	else
-		ChatFrame1:AddMessage(label .. " Bar |cffff0000hidden|r!")
+		ns.print(label .. " bar |cffff0000hidden|r!")
 	end
 	ns.optionChecks[key .. "Opt"]:SetChecked(not shown)
 	ns.updateData()
@@ -112,11 +118,11 @@ end
 function ns.revToggle()
 	if shSettings.options.shRev == true then
 		shSettings.options.shRev = false
-		ChatFrame1:AddMessage("Skill Helper set to Left aligned.")
+		ns.print("Bars aligned left.")
 		ns.updateData();
 	else
 		shSettings.options.shRev = true
-		ChatFrame1:AddMessage("Skill Helper set to Right aligned.")
+		ns.print("Bars aligned right.")
 		ns.updateData();
 	end
 end
@@ -124,10 +130,10 @@ end
 function ns.layoutToggle()
 	if shSettings.options.shNewLayout == true then
 		shSettings.options.shNewLayout = false
-		ChatFrame1:AddMessage("Skill Helper set to Old Layout. Your UI needs a Reload.")
+		ns.print("Old layout set. Reload your UI to apply it.")
 	else
 		shSettings.options.shNewLayout = true
-		ChatFrame1:AddMessage("Skill Helper set to New Layout. Your UI needs a Reload.")
+		ns.print("New layout set. Reload your UI to apply it.")
 	end
 end
 
@@ -137,12 +143,12 @@ function ns.locker()
 		shSettings.options.shLock = false
 		ns.lockButton:SetChecked(false)
 		ns.frame:EnableMouse(false)
-		ChatFrame1:AddMessage("Skill Helper |cffff0000locked|r!")
+		ns.print("Window |cffff0000locked|r!")
 	elseif shSettings.options.shLock == false then
 		shSettings.options.shLock = true
 		ns.lockButton:SetChecked(true)
 		ns.frame:EnableMouse(true)
-		ChatFrame1:AddMessage("Skill Helper |cff00ff00unlocked|r!")
+		ns.print("Window |cff00ff00unlocked|r!")
 	end
 end
 
@@ -150,10 +156,9 @@ function ns.reset()
 	shSettings = ns.svCheck(ns.defaults, nil)
 	ns.frame:ClearAllPoints()
 	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
+	ns.print("Settings reset. Reload your UI to apply every setting.")
 end
 
 function ns.info()
-	ChatFrame1:AddMessage(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
-	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
+	ns.print("Version " .. C_AddOns.GetAddOnMetadata(addonName, "Version") .. ", by " .. C_AddOns.GetAddOnMetadata(addonName, "Author"))
 end

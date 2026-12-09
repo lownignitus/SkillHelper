@@ -110,7 +110,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 --			print("Button 2" .. name)
 			-- Alchemy, Blacksmithing, Leatherworking, or Tailoring
 			if skillLine == 171 or skillLine == 164 or skillLine == 165 or skillLine == 197 then
-				print("Spell 2 found for " .. name .. ", please report this.")
+				ns.print("Found a second spell for " .. name .. ". Please report this.")
 			elseif skillLine == 202 then
 				--Engineering Do nothing
 			else

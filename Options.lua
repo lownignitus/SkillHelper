@@ -79,12 +79,12 @@ function ns.optionsInit()
 		if shMouseOverOpt:GetChecked() == true then
 			shSettings.options.shMouseOver = true
 			ns.frame:SetAlpha(shSettings.options.shalpha)
-			ChatFrame1:AddMessage("Mouseover |cff00ff00enabled|r!")
+			ns.print("Mouseover |cff00ff00enabled|r!")
 			--ns.frame:SetAlpha(0)
 		else
 			shSettings.options.shMouseOver = false
 			ns.frame:SetAlpha(1)
-			ChatFrame1:AddMessage("Mouseover |cffff0000disabled|r!")
+			ns.print("Mouseover |cffff0000disabled|r!")
 		end
 	end)
 
