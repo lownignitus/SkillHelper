@@ -6,8 +6,6 @@
 -- private table (ns) shared by all of those files.
 local addonName, ns = ...
 
-local imgFolder = "Interface\\ICONS\\"
-
 -- RegisterEvent table
 ns.eventFrame = CreateFrame("Frame");
 ns.eventFrame:RegisterEvent("ADDON_LOADED");
