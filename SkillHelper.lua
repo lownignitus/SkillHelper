@@ -152,7 +152,6 @@ local imgFolder = "Interface\\ICONS\\"
 local shFrameBG = { bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background.blp", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border.blp", tile = true, tileSize = 32, edgeSize = 16, insets = {left = 3, right = 3, top = 3, bottom = 3}}
 local shBarBG = { bgFile = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}}
 SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
-local icon
 local CF = CreateFrame
 local addon_name = "SkillHelper"
 local shFrame
@@ -188,7 +187,6 @@ local shDefaults = {
 		["shCook"] = true,
 		["shAid"] = true,
 		["shRev"] = false,
-		["shDB"] = { hide = false },
 		["shNewLayout"] = true,
 	}
 }
@@ -234,7 +232,6 @@ function shEvents_table.eventFrame:ADDON_LOADED(AddOn)
 	shMainFrame()
 
 --	print("Unregister")
-	shMiniMap();
 	shOptionsInit();
 	shInitialize();
 end
@@ -456,13 +453,8 @@ function shOptionsInit()
 		end
 	end)
 
-	-- Toggle Minimap Icon
-	local shMMToggleOpt = createcheckbox("Hide the Minimap Icon.", 18, 18, "TOPLEFT", shMouseOverOpt, "BOTTOMLEFT", 0, 0, "shMMToggleOpt")
-
-	shMMToggleOpt:SetScript("OnClick", function(self) shMMToggle() end)
-
 	-- Toggle First Profession bar
-	local shPrim1Opt = createcheckbox("Hide First Primary Profession bar.", 18, 18, "TOPLEFT", shMMToggleOpt, "BOTTOMLEFT", 0, 0, "shPrim1Opt")
+	local shPrim1Opt = createcheckbox("Hide First Primary Profession bar.", 18, 18, "TOPLEFT", shMouseOverOpt, "BOTTOMLEFT", 0, 0, "shPrim1Opt")
 
 	shPrim1Opt:SetScript("OnClick", function(self) shPrim1Toggle() end)
 
@@ -881,14 +873,6 @@ function shInitialize()
 		shFrame:Hide()
 	end			
 	
-	if shSettings.options.shDB.hide == true then
-		icon:Hide("SkillHelper")
-		shMMToggleOpt:SetChecked(true)
-	else
-		icon:Show("SkillHelper")
-		shMMToggleOpt:SetChecked(false)
-	end
-
 	if shSettings.options.shMouseOver == true then
 		shMouseOverOpt:SetChecked(true)
 		shFrame:SetAlpha(shSettings.options.shalpha)
@@ -1049,8 +1033,6 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		shLocker()
 	elseif msg == "layout" then
 		shLayoutToggle()
-	elseif msg == "mmtoggle" then
-		shMMToggle()
 	elseif msg == "options" then
 		shOption()
 	elseif msg == "info" then
@@ -1063,7 +1045,6 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		ChatFrame1:AddMessage("|cff71C671  -- toggle to toggle the addon hidden state|r")
 		ChatFrame1:AddMessage("|cff71C671  -- lock to toggle locking|r")
 		ChatFrame1:AddMessage("|cff71C671  -- layout to switch between old and new layouts|r")
-		ChatFrame1:AddMessage("|cff71C671  -- mmtoggle to toggle the minimap button on/off|r")
 		ChatFrame1:AddMessage("|cff71C671  -- options to open addon options|r")
 		ChatFrame1:AddMessage("|cff71C671  -- info to view current build information|r")
 	end
@@ -1196,10 +1177,6 @@ end
 
 function shReset()
 	shSettings = shSVCheck(shDefaults, nil)
-	-- LibDBIcon keeps a reference to the old shDB table; point it at the new one.
-	if icon then
-		icon:Refresh("SkillHelper", shSettings.options.shDB)
-	end
 	shFrame:ClearAllPoints()
 	shFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
@@ -1212,61 +1189,6 @@ end
 function shInfo()
 	ChatFrame1:AddMessage(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
 	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
-end
-
-function shMMToggle()
-	if shSettings.options.shDB.hide == true then
-		icon:Show("SkillHelper")
-		shSettings.options.shDB.hide = false
-		ChatFrame1:AddMessage("Skill Helper Minimap Icon |cff00ff00visible|r!")
-		shMMToggleOpt:SetChecked(false)
-	else
-		icon:Hide("SkillHelper")
-		shSettings.options.shDB.hide = true
-		ChatFrame1:AddMessage("Skill Helper Minimap Icon |cffff0000hidden|r!")
-		shMMToggleOpt:SetChecked(true)
-	end
-end
-
-function shMiniMap()
-	local ldb = LibStub("LibDataBroker-1.1", true)
-	if not ldb then return end
-	local shLDB = ldb:NewDataObject("SkillHelper", {
-		type = "launcher",
-		icon = "Interface\\AddOns\\SkillHelper\\IMAGES\\icon",
-		OnClick = function(clickedframe, button)
-			if button == "RightButton" then
-				if IsShiftKeyDown() then
-					--shLinks()
-				else
-					shLocker()
-				end
-			elseif button == "MiddleButton" then
-				shOption()
-			elseif button == "LeftButton" then
-				if IsShiftKeyDown() then
-					shLayoutToggle()
-				else
-					shToggle()
-				end
-			end
-		end,
-		OnTooltipShow = function(tt)
-			tt:AddLine(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
-			tt:AddDoubleLine("-------------------------", " ")
-			tt:AddLine("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
-			tt:AddLine("|r  Left-Click to toggle window")
-			tt:AddLine("|r  Shift+Left-Click to change Layout")
-			tt:AddLine("|r  Right-Click to toggle lock")
-			tt:AddLine("|r  Shift+Right-Click to toggle the Links frame")
-			tt:AddLine("|r  Middle-Click to open Options")
-		end,
-	})
-	if shLDB then
-		icon = LibStub("LibDBIcon-1.0", true)
-		if not icon then return end
-		icon:Register("SkillHelper", shLDB, shSettings.options.shDB)
-	end
 end
 
 -- Addon Compartment, the addon list button by the minimap. The TOC names
