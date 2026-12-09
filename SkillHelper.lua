@@ -799,16 +799,17 @@ function shUpdateData()
 	end
 
 --	table.foreach(profs, print)
-	local skillCap
 	for k, v in pairs(profs) do
+		-- Fetch the details for each Profession
+		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
+		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
+		-- Pick the cap only once skillLine holds this profession's ID.
+		local skillCap
 		if skillLine == 794 then
 			skillCap = shSkillCaps.archCap
 		else
 			skillCap = shSkillCaps.twwCap
 		end
-		-- Fetch the details for each Profession
-		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
-		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
 		shDrawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
 		y = y - 18
