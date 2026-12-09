@@ -257,91 +257,14 @@ function ns.cleanUp()
 	end
 end
 
+-- Returns the name and icon of a profession's extra spell, the Spells
+-- entry in ns.skillNames, or nothing when spellNum isn't 2 or the
+-- profession has no extra spell.
 function ns.getButton(skillLine, spellNum)
-	local iconName, iconID
-	if skillLine == 794 then -- Archaeology
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._794.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._794.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 171 then -- Alchemy
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._171.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._171.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 164 then -- Blacksmithing
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._164.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._164.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 185 then -- Cooking
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._185.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._185.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 333 then -- Enchanting
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._333.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._333.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 202 then -- Engineering
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._202.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._202.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 356 then -- Fishing
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._356.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._356.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 182 then -- Herbalism
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._182.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._182.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 773 then -- Inscription
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._773.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._773.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 755 then -- Jewelcrafting
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._755.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._755.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 165 then -- Leatherworking
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._165.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._165.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 186 then -- Mining
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._186.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._186.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 393 then -- Skinning
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._393.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._393.Spells.ID)
-			return iconName, iconID
-		end
-	elseif skillLine == 197 then -- Tailoring
-		if spellNum == 2 then
-			iconName = C_Spell.GetSpellName(ns.skillNames._197.Spells.ID)
-			iconID = C_Spell.GetSpellTexture(ns.skillNames._197.Spells.ID)
-			return iconName, iconID
-		end
-	end
+	if spellNum ~= 2 then return end
+	local profession = ns.skillNames["_" .. skillLine]
+	local spell = profession and profession.Spells
+	if not spell then return end
+	-- The parentheses keep only GetSpellTexture's first return, the icon.
+	return C_Spell.GetSpellName(spell.ID), (C_Spell.GetSpellTexture(spell.ID))
 end
