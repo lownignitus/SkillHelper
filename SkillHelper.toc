@@ -1,16 +1,12 @@
 ## Interface: 110007
-## Title: |cff00ff00Skill Helper|r
+## Title: Skill Helper
 ## X-Curse-Project-ID: 25571
-## Author: |cffffcc00JerichoHM|r
-## X-Maintainer: |cffDA70D6LownIgnitus|r Mihkael@US-Alexstrasza
-## Version: |cffFF4500v5.0.51|r
+## Author: JerichoHM, LownIgnitus
+## Version: 5.0.51
 ## X-Date: 2024/11/14
 ## X-Website: https://github.com/lownignitus/SkillHelper
 ## Notes: Addon to allow quick viewing of Profession Skill Bars, Access to quick use Skill Buttons
-## Dependancies:
-## SavedVariables: 
 ## SavedVariablesPerCharacter: shSettings
-## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibDBIcon-1.0
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
