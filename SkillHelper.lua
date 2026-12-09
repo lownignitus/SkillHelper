@@ -605,12 +605,8 @@ function shOptionsInit()
 	end
 
 	-- add the Options panel to the Blizzard list
-	if InterfaceOptions_AddCategory then
-		InterfaceOptions_AddCategory(shOptions)
-	else
-		shOptionsCategory = _G.Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
-		_G.Settings.RegisterAddOnCategory(shOptionsCategory)
-	end
+	shOptionsCategory = Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
+	Settings.RegisterAddOnCategory(shOptionsCategory)
 	-- End Skill Helper Options
 end
 
@@ -1198,12 +1194,7 @@ function shReset()
 end
 
 function shOption()
-	if Settings then
-		Settings.OpenToCategory(shOptionsCategory:GetID())
-	elseif InterfaceOptionsFrame_OpenToCategory then		
-		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
-		InterfaceOptionsFrame_OpenToCategory("|cff00ff00Skill Helper|r");
-	end
+	Settings.OpenToCategory(shOptionsCategory:GetID())
 end
 
 function shInfo()
