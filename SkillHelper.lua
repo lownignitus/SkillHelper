@@ -417,10 +417,8 @@ function shOptionsInit()
 	date:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 	local author = createfont("GameFontNormal", "Author: " .. C_AddOns.GetAddOnMetadata(addon_name, "Author"))
 	author:SetPoint("TOPLEFT", date, "BOTTOMLEFT", 0, -8)
-	local maintainer = createfont("GameFontNormal", "Maintainer: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Maintainer"))
-	maintainer:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
 	local website = createfont("GameFontNormal", "Website: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Website"))
-	website:SetPoint("TOPLEFT", maintainer, "BOTTOMLEFT", 0, -8)
+	website:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
 	local desc = createfont("GameFontHighlight", C_AddOns.GetAddOnMetadata(addon_name, "Notes"))
 	desc:SetPoint("TOPLEFT", website, "BOTTOMLEFT", 0, -8)
 
@@ -1206,7 +1204,7 @@ end
 
 function shInfo()
 	ChatFrame1:AddMessage(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
-	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author") .. " / Maintainer: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "X-Maintainer"))
+	ChatFrame1:AddMessage("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
 end
 
 function shMMToggle()
@@ -1250,7 +1248,6 @@ function shMiniMap()
 			tt:AddLine(C_AddOns.GetAddOnMetadata("SkillHelper", "Title") .. " " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Version"))
 			tt:AddDoubleLine("-------------------------", " ")
 			tt:AddLine("Author: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "Author"))
-			tt:AddLine("Maintainer: " .. C_AddOns.GetAddOnMetadata("SkillHelper", "X-Maintainer"))
 			tt:AddLine("|r  Left-Click to toggle window")
 			tt:AddLine("|r  Shift+Left-Click to change Layout")
 			tt:AddLine("|r  Right-Click to toggle lock")
