@@ -1,4 +1,4 @@
-## Interface: 110007
+## Interface: 120107
 ## Title: Skill Helper
 ## X-Curse-Project-ID: 25571
 ## Author: JerichoHM, LownIgnitus
