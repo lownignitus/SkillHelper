@@ -366,10 +366,13 @@ function shMainFrame()
 end
 
 function shEvents_table.eventFrame:SKILL_LINES_CHANGED()
---	print("Skill Change")
-	if not InCombatLockdown() then
-		shUpdateData()
-	end
+	shUpdateData()
+end
+
+-- Registered only while an update is waiting on combat to end.
+function shEvents_table.eventFrame:PLAYER_REGEN_ENABLED()
+	shEvents_table.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	shUpdateData()
 end
 
 -- Skill Helper Options
@@ -767,6 +770,12 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 end
 
 function shUpdateData()
+	-- The bars carry secure action buttons, which can't be created, moved
+	-- or shown in combat. Defer the whole update until combat ends.
+	if InCombatLockdown() then
+		shEvents_table.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return
+	end
 	
 	-- Capture the SkillIndes for the players Professions
 	local prof1, prof2, archaeology, fishing, cooking = GetProfessions()
