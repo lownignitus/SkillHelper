@@ -4,6 +4,10 @@
 -- Version: 5.0.51
 -- Desc: A simple addon for tracking and using skills
 
+-- WoW passes every file listed in the TOC the addon's folder name and one
+-- private table (ns) shared by all of those files.
+local addonName, ns = ...
+
 -- GLOBALS [ID is aka skillLine in GetProfessionInfo]
 local shSkillNames = { 
 				["_165"] = {
@@ -152,13 +156,9 @@ local imgFolder = "Interface\\ICONS\\"
 local shFrameBG = { bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background.blp", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border.blp", tile = true, tileSize = 32, edgeSize = 16, insets = {left = 3, right = 3, top = 3, bottom = 3}}
 local shBarBG = { bgFile = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar", edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}}
 SLASH_SKILLHELPER1, SLASH_SKILLHELPER2, SLASH_SKILLHELPER3, SLASH_SKILLHELPER4 = '/SHelper', '/shelper', '/Skillhelper', '/skillhelper'
-local CF = CreateFrame
-local addon_name = "SkillHelper"
-local shFrame
-local shBarFrame
 
 -- Default saved settings. File scope so shReset can rebuild from them.
-local shDefaults = {
+ns.defaults = {
 	["colors"] = {
 		["full"] = 1,
 		["half"] = 0.5,
@@ -193,13 +193,13 @@ local shDefaults = {
 
 -- Copy every key of src into dst where dst lacks it or holds another
 -- type, recursing into tables. Creates dst when it is not a table, so
--- shSVCheck(shDefaults, nil) returns a fresh deep copy of the defaults.
-local function shSVCheck(src, dst)
+-- ns.svCheck(ns.defaults, nil) returns a fresh deep copy of the defaults.
+function ns.svCheck(src, dst)
 	if type(src) ~= "table" then return {} end
 	if type(dst) ~= "table" then dst = {} end
 	for k, v in pairs(src) do
 		if type(v) == "table" then
-			dst[k] = shSVCheck(v,dst[k])
+			dst[k] = ns.svCheck(v,dst[k])
 		elseif type(v) ~= type(dst[k]) then
 			dst[k] = v
 		end
@@ -208,25 +208,23 @@ local function shSVCheck(src, dst)
 end
 
 -- RegisterEvent table
-local shEvents_table = {}
-
-shEvents_table.eventFrame = CF("Frame");
-shEvents_table.eventFrame:RegisterEvent("ADDON_LOADED");
-shEvents_table.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
-shEvents_table.eventFrame:SetScript("OnEvent", function(self, event, ...)
-	shEvents_table.eventFrame[event](self, ...);
+ns.eventFrame = CreateFrame("Frame");
+ns.eventFrame:RegisterEvent("ADDON_LOADED");
+ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
+ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
+	ns.eventFrame[event](self, ...);
 end);
 
-function shEvents_table.eventFrame:ADDON_LOADED(AddOn)
+function ns.eventFrame:ADDON_LOADED(AddOn)
 --	print(AddOn)
-	if AddOn ~= addon_name then
+	if AddOn ~= addonName then
 		return -- not Skill Helper
 	end
 
 	-- Unregister ADDON_LOADED, reduce cpu lag
-	shEvents_table.eventFrame:UnregisterEvent("ADDON_LOADED")
+	ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 	
-	shSettings = shSVCheck(shDefaults, shSettings)
+	shSettings = ns.svCheck(ns.defaults, shSettings)
 
 -- Initialize Main Frame
 	shMainFrame()
@@ -237,46 +235,46 @@ function shEvents_table.eventFrame:ADDON_LOADED(AddOn)
 end
 
 function shMainFrame()
-	-- shFrame Core UI
-	shFrame = CF("Frame", "shFrame", UIParent, "BackdropTemplate")
-	shFrame:SetPoint("CENTER", UIParent, "CENTER")
-	shFrame:SetFrameStrata("BACKGROUND")
-	shFrame:SetBackdrop(shFrameBG)
+	-- ns.frame Core UI
+	ns.frame = CreateFrame("Frame", "shFrame", UIParent, "BackdropTemplate")
+	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
+	ns.frame:SetFrameStrata("BACKGROUND")
+	ns.frame:SetBackdrop(shFrameBG)
 	if shSettings.options.shNewLayout == true then
-		shFrame:SetSize(208, 36)
+		ns.frame:SetSize(208, 36)
 	else
-		shFrame:SetSize(170, 28)
+		ns.frame:SetSize(170, 28)
 	end
 
 	--Mouse Enabling, Movement constraints, and Movment functions
-	shFrame:SetMovable(true)
-	shFrame:SetClampedToScreen(true)
-	shFrame:EnableMouse(true)
-	shFrame:RegisterForDrag("LeftButton")
-	shFrame:SetScript("OnDragStart", shFrame.StartMoving)
-	shFrame:SetScript("OnDragStop", shFrame.StopMovingOrSizing)
+	ns.frame:SetMovable(true)
+	ns.frame:SetClampedToScreen(true)
+	ns.frame:EnableMouse(true)
+	ns.frame:RegisterForDrag("LeftButton")
+	ns.frame:SetScript("OnDragStart", ns.frame.StartMoving)
+	ns.frame:SetScript("OnDragStop", ns.frame.StopMovingOrSizing)
 
 	-- Mouse Over Functionality
-	shFrame:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
-	shFrame:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
+	ns.frame:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
+	ns.frame:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
 
-	-- shFrame New layout UI
+	-- ns.frame New layout UI
 	if shSettings.options.shNewLayout == true then
 		-- Title
-		shFrame.title = shFrame:CreateFontString("shFrameTitle", "BACKGROUND")
-		shFrame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
-		shFrame.title:SetSize(125, 16)
-		shFrame.title:SetPoint("TOPLEFT", shFrame, "TOPLEFT", 10, -3)		
-		shFrameTitle:SetText(C_AddOns.GetAddOnMetadata(addon_name, "Title") .. " " .. C_AddOns.GetAddOnMetadata(addon_name, "Version"))
+		ns.frame.title = ns.frame:CreateFontString("shFrameTitle", "BACKGROUND")
+		ns.frame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
+		ns.frame.title:SetSize(125, 16)
+		ns.frame.title:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10, -3)		
+		shFrameTitle:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title") .. " " .. C_AddOns.GetAddOnMetadata(addonName, "Version"))
 		shFrameTitle:SetScript("OnEnter", function(self) shMouseOverEnter(); end)
 		shFrameTitle:SetScript("OnLeave", function(self) shMouseOverLeave(); end)
 
 		-- Buttons (Options|Profs|Links|Lock|Close)
 		-- Close Button
-		local shFrameCloseButton = CF("Button", "shFrameCloseBtn", shFrame, "UIPanelCloseButton")
+		local shFrameCloseButton = CreateFrame("Button", "shFrameCloseBtn", ns.frame, "UIPanelCloseButton")
 		shFrameCloseButton:SetFrameStrata("LOW")
 		shFrameCloseButton:SetSize(18, 18)
-		shFrameCloseButton:SetPoint("TOPRIGHT", shFrame, "TOPRIGHT", -2, -2)
+		shFrameCloseButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -2, -2)
 
 		shFrameCloseButton:SetScript("OnClick", function(self) shToggle(); end)
 		shFrameCloseButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT"); 
@@ -289,10 +287,10 @@ function shMainFrame()
 												shMouseOverLeave(); end)
 
 		-- Lock Button
-		local shFrameLockButton = CF("CheckButton", "shFrameLockButton", shFrame)
+		local shFrameLockButton = CreateFrame("CheckButton", "shFrameLockButton", ns.frame)
 		shFrameLockButton:SetFrameStrata("LOW")
 		shFrameLockButton:SetSize(18, 18)
-		shFrameLockButton:SetPoint("TOPRIGHT", shFrame, "TOPRIGHT", -14, -3)
+		shFrameLockButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, -3)
 
 		shFrameLockButton:SetScript("OnClick", function(self) shLocker(); end)
 		shFrameLockButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -310,10 +308,10 @@ function shMainFrame()
 		shFrameLockButton:SetCheckedTexture("Interface\\Buttons\\LockButton-Unlocked-Up")
 
 		-- Prof Open Button
-		local shFrameProfsButton = CF("Button", "shFrameProfsButton", shFrame)
+		local shFrameProfsButton = CreateFrame("Button", "shFrameProfsButton", ns.frame)
 		shFrameProfsButton:SetFrameStrata("LOW")
 		shFrameProfsButton:SetSize(18, 19)
-		shFrameProfsButton:SetPoint("TOPRIGHT", shFrame, "TOPRIGHT", -26, 1) -- -42, 1
+		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -26, 1) -- -42, 1
 
 		shFrameProfsButton:SetScript("OnClick", function(self) ToggleProfessionsBook(); end)
 		shFrameProfsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -330,10 +328,10 @@ function shMainFrame()
 		shFrameProfsButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 
 		-- Options Open Button
-		local shFrameOptionsButton = CF("Button", "shFrameOptionsButton", shFrame)
+		local shFrameOptionsButton = CreateFrame("Button", "shFrameOptionsButton", ns.frame)
 		shFrameOptionsButton:SetFrameStrata("LOW")
 		shFrameOptionsButton:SetSize(12, 12)
-		shFrameOptionsButton:SetPoint("TOPRIGHT", shFrame, "TOPRIGHT", -42, -6) -- -59, -6
+		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -42, -6) -- -59, -6
 
 		shFrameOptionsButton:SetScript("OnClick", function(self) shOption(); end)
 		shFrameOptionsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -349,36 +347,35 @@ function shMainFrame()
 		shFrameOptionsButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 	end
 
-	-- shBarFrame
-	shBarFrame = CF("Frame", "shBarFrame", shFrame)
-	shBarFrame:SetSize(200, 26)
+	-- ns.barFrame
+	ns.barFrame = CreateFrame("Frame", "shBarFrame", ns.frame)
+	ns.barFrame:SetSize(200, 26)
 	if shSettings.options.shNewLayout == true then
-		shBarFrame:SetPoint("TOPLEFT", shFrame, "TOPLEFT", 20, -3)
+		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
 	else
-		shBarFrame:SetPoint("TOPLEFT", shFrame, "TOPLEFT", 3, -3)
+		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 3, -3)
 	end
 	
 	-- Display Main frame
-	shFrame:Show()
+	ns.frame:Show()
 end
 
-function shEvents_table.eventFrame:SKILL_LINES_CHANGED()
+function ns.eventFrame:SKILL_LINES_CHANGED()
 	shUpdateData()
 end
 
 -- Registered only while an update is waiting on combat to end.
-function shEvents_table.eventFrame:PLAYER_REGEN_ENABLED()
-	shEvents_table.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+function ns.eventFrame:PLAYER_REGEN_ENABLED()
+	ns.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
 	shUpdateData()
 end
 
 -- Skill Helper Options
 -- The category Settings.RegisterCanvasLayoutCategory returns. Kept so
 -- shOption can open the panel by ID, which Settings.OpenToCategory needs.
-local shOptionsCategory
 
 function shOptionsInit()
-	local shOptions = CF("Frame", nil, SettingsPanel.Container);
+	local shOptions = CreateFrame("Frame", nil, SettingsPanel.Container);
 	local panelWidth = SettingsPanel.Container:GetWidth() -- ~623
 	local wideWidth = panelWidth - 40
 	shOptions:SetWidth(wideWidth)
@@ -406,7 +403,7 @@ function shOptionsInit()
 
 	-- Special thanks to Hugh & Simca for checkbox creation 
 	local function createcheckbox(text, cx, cy, anchorPoint, relativeto, relativePoint, xoff, yoff, frameName, font)
-		local checkbox = CF("CheckButton", frameName, shOptions, "UICheckButtonTemplate")
+		local checkbox = CreateFrame("CheckButton", frameName, shOptions, "UICheckButtonTemplate")
 		checkbox:SetPoint(anchorPoint, relativeto, relativePoint, xoff, yoff)
 		checkbox:SetSize(cx, cy)
 		local checkfont = font or "GameFontNormal"
@@ -416,21 +413,21 @@ function shOptionsInit()
 	end
 	
 	--GameFontNormalHuge GameFontNormalLarge 
-	local title = createfont("SystemFont_OutlineThick_WTF", C_AddOns.GetAddOnMetadata(addon_name, "Title"))
+	local title = createfont("SystemFont_OutlineThick_WTF", C_AddOns.GetAddOnMetadata(addonName, "Title"))
 	title:SetPoint("TOPLEFT", 16, -16)
-	local ver = createfont("SystemFont_Huge1", C_AddOns.GetAddOnMetadata(addon_name, "Version"))
+	local ver = createfont("SystemFont_Huge1", C_AddOns.GetAddOnMetadata(addonName, "Version"))
 	ver:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 4, 0)
-	local date = createfont("GameFontNormalLarge", "Version Date: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Date"))
+	local date = createfont("GameFontNormalLarge", "Version Date: " .. C_AddOns.GetAddOnMetadata(addonName, "X-Date"))
 	date:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-	local author = createfont("GameFontNormal", "Author: " .. C_AddOns.GetAddOnMetadata(addon_name, "Author"))
+	local author = createfont("GameFontNormal", "Author: " .. C_AddOns.GetAddOnMetadata(addonName, "Author"))
 	author:SetPoint("TOPLEFT", date, "BOTTOMLEFT", 0, -8)
-	local website = createfont("GameFontNormal", "Website: " .. C_AddOns.GetAddOnMetadata(addon_name, "X-Website"))
+	local website = createfont("GameFontNormal", "Website: " .. C_AddOns.GetAddOnMetadata(addonName, "X-Website"))
 	website:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
-	local desc = createfont("GameFontHighlight", C_AddOns.GetAddOnMetadata(addon_name, "Notes"))
+	local desc = createfont("GameFontHighlight", C_AddOns.GetAddOnMetadata(addonName, "Notes"))
 	desc:SetPoint("TOPLEFT", website, "BOTTOMLEFT", 0, -8)
 
 	-- Misc Options Frame
-	local shMiscFrame = CF("Frame", SHMiscFrame, shOptions, "BackdropTemplate")
+	local shMiscFrame = CreateFrame("Frame", SHMiscFrame, shOptions, "BackdropTemplate")
 	shMiscFrame:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -8)
 	shMiscFrame:SetBackdrop(shOptionsBG)
 	shMiscFrame:SetSize(240, 240)
@@ -443,12 +440,12 @@ function shOptionsInit()
 	shMouseOverOpt:SetScript("OnClick", function(self)
 		if shMouseOverOpt:GetChecked() == true then
 			shSettings.options.shMouseOver = true
-			shFrame:SetAlpha(shSettings.options.shalpha)
+			ns.frame:SetAlpha(shSettings.options.shalpha)
 			ChatFrame1:AddMessage("Mouseover |cff00ff00enabled|r!")
-			--shFrame:SetAlpha(0)
+			--ns.frame:SetAlpha(0)
 		else
 			shSettings.options.shMouseOver = false
-			shFrame:SetAlpha(1)
+			ns.frame:SetAlpha(1)
 			ChatFrame1:AddMessage("Mouseover |cffff0000disabled|r!")
 		end
 	end)
@@ -497,7 +494,7 @@ function shOptionsInit()
 	revDesc:SetPoint("TOPLEFT", shRevOpt, "BOTTOMLEFT", 35, 0)
 
 	-- Reload button for Reverse
-	local reloadBtn = CF("Button", "Reload", shMiscFrame, "UIPanelButtonTemplate")
+	local reloadBtn = CreateFrame("Button", "Reload", shMiscFrame, "UIPanelButtonTemplate")
 	reloadBtn:SetSize(54, 18)
 	reloadBtn:SetPoint("TOPLEFT", revDesc, "TOPRIGHT", 10, 4)
 
@@ -511,13 +508,13 @@ function shOptionsInit()
 	reloadBtn.text:SetText("Reload")
 
 	-- Scale Frame
-	local shScaleFrame = CF("Frame", "SHScaleFrame", shOptions, "BackdropTemplate")
+	local shScaleFrame = CreateFrame("Frame", "SHScaleFrame", shOptions, "BackdropTemplate")
 	shScaleFrame:SetPoint("TOPLEFT", shMiscFrame, "TOPRIGHT", 8, 0)
 	shScaleFrame:SetBackdrop(shOptionsBG)
 	shScaleFrame:SetSize(150, 75)
 
 	-- Skill Helper Scale
-	local shScale = CF("Slider", "SHScale", shScaleFrame, "OptionsSliderTemplate")
+	local shScale = CreateFrame("Slider", "SHScale", shScaleFrame, "OptionsSliderTemplate")
 	shScale:SetSize(120, 16)
 	shScale:SetOrientation('HORIZONTAL')
 	shScale:SetPoint("TOP", shScaleFrame, "TOP", 0, -25)
@@ -530,7 +527,7 @@ function shOptionsInit()
 	shScale:SetValueStep(0.05);
 
 	-- Scale Display Editbox
-	local shScaleDisplay = CF("Editbox", "SHScaleDisplay", shScaleFrame, "InputBoxTemplate")
+	local shScaleDisplay = CreateFrame("Editbox", "SHScaleDisplay", shScaleFrame, "InputBoxTemplate")
 	shScaleDisplay:SetSize(32, 16)
 	shScaleDisplay:ClearAllPoints()
 	shScaleDisplay:SetPoint("TOP", shScale, "BOTTOM", 0, -10)
@@ -540,20 +537,20 @@ function shOptionsInit()
 
 	shScale:SetScript("OnValueChanged", function(self, value)
 		value = Round(value * 20) / 20
-		shFrame:SetScale(value)
+		ns.frame:SetScale(value)
 		shSettings.options.shscale = value
 		shScaleDisplay:SetText(shSettings.options.shscale)
 	--	print(shSettings.options.shscale)
 	end);
 
 	-- Alpha Frame
-	local shAlphaFrame = CF("Frame", "SHAlphaFrame", shOptions, "BackdropTemplate")
+	local shAlphaFrame = CreateFrame("Frame", "SHAlphaFrame", shOptions, "BackdropTemplate")
 	shAlphaFrame:SetPoint("TOPLEFT", shScaleFrame, "TOPRIGHT", 8, 0)
 	shAlphaFrame:SetBackdrop(shOptionsBG)
 	shAlphaFrame:SetSize(150, 75)
 
 	-- Skill Helper Alpha
-	local shAlpha = CF("Slider", "SHAlpha", shAlphaFrame, "OptionsSliderTemplate")
+	local shAlpha = CreateFrame("Slider", "SHAlpha", shAlphaFrame, "OptionsSliderTemplate")
 	shAlpha:SetSize(120, 16)
 	shAlpha:SetOrientation('HORIZONTAL')
 	shAlpha:SetPoint("TOP", shAlphaFrame, "TOP", 0, -25)
@@ -566,7 +563,7 @@ function shOptionsInit()
 	shAlpha:SetValueStep(0.05);
 
 	-- Alpha Display Editbox
-	local shAlphaDisplay = CF("Editbox", "SHScaleDisplay", shAlphaFrame, "InputBoxTemplate")
+	local shAlphaDisplay = CreateFrame("Editbox", "SHScaleDisplay", shAlphaFrame, "InputBoxTemplate")
 	shAlphaDisplay:SetSize(32, 16)
 	shAlphaDisplay:ClearAllPoints()
 	shAlphaDisplay:SetPoint("TOP", shAlpha, "BOTTOM", 0, -10)
@@ -578,7 +575,7 @@ function shOptionsInit()
 		value = Round(value * 20) / 20
 		shSettings.options.shalpha = value
 		if shSettings.options.shMouseOver == true then
-			shFrame:SetAlpha(shSettings.options.shalpha)
+			ns.frame:SetAlpha(shSettings.options.shalpha)
 		end
 		shAlphaDisplay:SetText(shSettings.options.shalpha)
 	--	print(shSettings.options.shalpha)
@@ -597,8 +594,8 @@ function shOptionsInit()
 	end
 
 	-- add the Options panel to the Blizzard list
-	shOptionsCategory = Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
-	Settings.RegisterAddOnCategory(shOptionsCategory)
+	ns.optionsCategory = Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
+	Settings.RegisterAddOnCategory(ns.optionsCategory)
 	-- End Skill Helper Options
 end
 
@@ -648,9 +645,9 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 	local bar = bars[name]
 	if not bar then --if bar doesn't exist
 		-- The Skill bar
-		bar = CF("StatusBar", nil, shBarFrame, "BackdropTemplate")
+		bar = CreateFrame("StatusBar", nil, ns.barFrame, "BackdropTemplate")
 		bar:SetFrameStrata("BACKGROUND")
-		bar:SetPoint("TOPLEFT", shBarFrame, "TOPLEFT", barx, y)
+		bar:SetPoint("TOPLEFT", ns.barFrame, "TOPLEFT", barx, y)
 		bar:SetSize(160,18)
 		bar:SetBackdrop(shBarBG)
 		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
@@ -671,7 +668,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
 
 		-- The first button on the skills action bar
-		local barBtn1 = CF("Button", barBtn1, bar, "SecureActionButtonTemplate");
+		local barBtn1 = CreateFrame("Button", barBtn1, bar, "SecureActionButtonTemplate");
 		barBtn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0);
 		barBtn1:SetSize(18,18);
 		barBtn1:SetMouseClickEnabled(true);
@@ -709,7 +706,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 			elseif skillLine == 202 then
 				--Engineering Do nothing
 			else
-				local barBtn2 = CF("Button", barBtn2, barBtn1, "SecureActionButtonTemplate");
+				local barBtn2 = CreateFrame("Button", barBtn2, barBtn1, "SecureActionButtonTemplate");
 				barBtn2:SetPoint("TOPLEFT", barBtn1, "TOPRIGHT", btnbx, 0);
 				barBtn2:SetSize(18,18);
 				barBtn2:SetMouseClickEnabled(true);
@@ -737,7 +734,7 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 	end
 
 	-- if the rank is in trainable range and not skill cap then turn bar red
-	bar:SetPoint("TOPLEFT", shFrame, "TOPLEFT", barx, y-4)
+	bar:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", barx, y-4)
 	bar:SetValue((rank + rankModifier)/maxRank)
 
 	if	rank >= maxRank - 25 and maxRank < SKILLCAP then
@@ -757,15 +754,15 @@ function shDrawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLi
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	end
 
-	shFrame:SetHeight((y - 27)* -1)
-	shBarFrame:SetHeight((y - 27)* -1)
+	ns.frame:SetHeight((y - 27)* -1)
+	ns.barFrame:SetHeight((y - 27)* -1)
 end
 
 function shUpdateData()
 	-- The bars carry secure action buttons, which can't be created, moved
 	-- or shown in combat. Defer the whole update until combat ends.
 	if InCombatLockdown() then
-		shEvents_table.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		ns.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 		return
 	end
 	
@@ -853,29 +850,29 @@ function shCleanUp()
 end
 
 function shInitialize()
-	shFrame:SetScale(shSettings.options.shscale)
+	ns.frame:SetScale(shSettings.options.shscale)
 
 	if shSettings.options.shLock == true then
-		shFrame:EnableMouse(true)
+		ns.frame:EnableMouse(true)
 		if shSettings.options.shNewLayout == true then
 			shFrameLockButton:SetChecked(true)
 		end
 	else
-		shFrame:EnableMouse(false)
+		ns.frame:EnableMouse(false)
 		if shSettings.options.shNewLayout == true then
 			shFrameLockButton:SetChecked(false)
 		end
 	end
 			
 	if shSettings.options.shHidden == false then
-		shFrame:Show()
+		ns.frame:Show()
 	else
-		shFrame:Hide()
+		ns.frame:Hide()
 	end			
 	
 	if shSettings.options.shMouseOver == true then
 		shMouseOverOpt:SetChecked(true)
-		shFrame:SetAlpha(shSettings.options.shalpha)
+		ns.frame:SetAlpha(shSettings.options.shalpha)
 	else
 		shMouseOverOpt:SetChecked(false)
 	end
@@ -927,13 +924,13 @@ end
 
 function shMouseOverEnter()
 	if shSettings.options.shMouseOver == true then
-		shFrame:SetAlpha(1);
+		ns.frame:SetAlpha(1);
 	end
 end
 
 function shMouseOverLeave()
 	if shSettings.options.shMouseOver == true then
-		shFrame:SetAlpha(shSettings.options.shalpha);
+		ns.frame:SetAlpha(shSettings.options.shalpha);
 	end
 end
 
@@ -1053,11 +1050,11 @@ end
 function shToggle()
 	-- true for it is hidden and false for it isn't hidden
 	if shSettings.options.shHidden == false then
-		shFrame:Hide()
+		ns.frame:Hide()
 		ChatFrame1:AddMessage("Skill Helper |cffff0000hidden|r!")
 		shSettings.options.shHidden = true
 	elseif shSettings.options.shHidden == true then
-		shFrame:Show()
+		ns.frame:Show()
 		ChatFrame1:AddMessage("Skill Helper |cff00ff00visible|r!")
 		shSettings.options.shHidden = false
 	end
@@ -1165,25 +1162,25 @@ function shLocker()
 	if shSettings.options.shLock == true then
 		shSettings.options.shLock = false
 		shFrameLockButton:SetChecked(false)
-		shFrame:EnableMouse(false)
+		ns.frame:EnableMouse(false)
 		ChatFrame1:AddMessage("Skill Helper |cffff0000locked|r!")
 	elseif shSettings.options.shLock == false then
 		shSettings.options.shLock = true
 		shFrameLockButton:SetChecked(true)
-		shFrame:EnableMouse(true)
+		ns.frame:EnableMouse(true)
 		ChatFrame1:AddMessage("Skill Helper |cff00ff00unlocked|r!")
 	end
 end
 
 function shReset()
-	shSettings = shSVCheck(shDefaults, nil)
-	shFrame:ClearAllPoints()
-	shFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+	shSettings = ns.svCheck(ns.defaults, nil)
+	ns.frame:ClearAllPoints()
+	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 	ChatFrame1:AddMessage("Skill Helper reset. Reload your UI to apply every setting.")
 end
 
 function shOption()
-	Settings.OpenToCategory(shOptionsCategory:GetID())
+	Settings.OpenToCategory(ns.optionsCategory:GetID())
 end
 
 function shInfo()
@@ -1213,6 +1210,6 @@ function SkillHelper_OnAddonCompartmentLeave(addonName, menuButton)
 	GameTooltip:Hide()
 end
 
--- shFrame Hide on Pet Battle
-PetBattleFrame:HookScript("OnShow",function() shFrame:Hide(); end);
-PetBattleFrame:HookScript("OnHide",function() if shSettings.options.shHidden == false then shFrame:Show(); end end);
+-- ns.frame Hide on Pet Battle
+PetBattleFrame:HookScript("OnShow",function() ns.frame:Hide(); end);
+PetBattleFrame:HookScript("OnHide",function() if shSettings.options.shHidden == false then ns.frame:Show(); end end);
