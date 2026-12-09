@@ -482,7 +482,7 @@ function shOptionsInit()
 	shFishOpt:SetScript("OnClick", function(self) shFishToggle() end)
 
 	-- Toggle Cooking Profession bar
-	local shCookpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
+	local shCookOpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
 
 	shCookOpt:SetScript("OnClick", function(self) shCookToggle() end)
 
