@@ -1,0 +1,249 @@
+-- Title: Skill Helper
+-- Author: JerichoHM, LownIgnitus
+-- Desc: Draws, updates and clears the profession bars and their buttons
+
+local addonName, ns = ...
+
+-- Frames Table
+local bars = {}
+
+function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
+	local name2, iconID2
+	local barx, btnax, btnbx
+	-- The gathering professions overwrite name with their journal spell's
+	-- name below, so keep the profession's own name for the bars table key
+	-- and the bar text. ns.cleanUp matches bars to professions by this name.
+	local profName = name
+	--name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, twwCap, y
+--	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
+	if shSettings.options.shRev == false then
+		-- Skill Bar XbPoint
+		barx = 6
+		-- Skill Button 1 X Point
+		btnax = 0
+		-- Skill Button 2 X Point
+		btnbx = 0
+	else
+		if shSettings.options.shNewLayout == true then
+			-- Skill Bar X Point
+			barx = 42
+			-- Skill Button 1 X Point
+			btnax = -197
+			-- Skill Button 2 X Point
+			btnbx = 0
+		else
+			-- Skill Bar X Point
+			barx = 6
+			-- Skill Button 1 X Point
+			btnax = -197
+			-- Skill Button 2 X Point
+			btnbx = 0
+		end
+	end
+
+	if shSettings.options.shNewLayout == false then
+		y = y + 17
+	end
+
+	local bar = bars[name]
+	if not bar then --if bar doesn't exist
+		-- The Skill bar
+		bar = CreateFrame("StatusBar", nil, ns.barFrame, "BackdropTemplate")
+		bar:SetFrameStrata("BACKGROUND")
+		bar:SetPoint("TOPLEFT", ns.barFrame, "TOPLEFT", barx, y)
+		bar:SetSize(160,18)
+		bar:SetBackdrop(ns.barBG)
+		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
+		bar:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
+		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
+		bar:SetMinMaxValues(0,1)
+		bar:SetValue((rank + rankModifier)/maxRank)
+		bar:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
+		bar:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
+
+		-- The text on the Skill Bar
+		local barTxt = bar:CreateFontString(nil, "ARTWORK");
+		barTxt:SetFont("Fonts\\FRIZQT__.TTF", 10);
+		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
+		bar.text = barTxt
+
+		-- Text formatting for the text on the Skill Bar
+		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
+
+		-- The first button on the skills action bar
+		local barBtn1 = CreateFrame("Button", nil, bar, "SecureActionButtonTemplate");
+		barBtn1:SetSize(18,18);
+		barBtn1:SetMouseClickEnabled(true);
+		barBtn1:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
+		if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
+			if numSpells == 2 then
+				--Is Fishing or Mining or Skinning or Herbalism swap spell 1 and 2
+				name2 = name
+				iconID2 = iconID			
+				name, iconID = ns.getButton(skillLine, numSpells)
+			else
+				--nothing
+			end
+		end
+		barBtn1:SetNormalTexture(iconID)
+		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); ns.mouseOverEnter(); end)
+		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
+		local state
+		barBtn1:SetScript("OnClick", function(self)  
+			if state == "close" or state == nil then 
+				state = C_TradeSkillUI.OpenTradeSkill(skillLine)
+			else
+				state = "close"
+				C_TradeSkillUI.CloseTradeSkill()
+			end
+		end);
+		bar.btn1 = barBtn1
+
+		-- The second button on the skills action bar if applicable
+		if numSpells == 2 then
+--			print("Button 2" .. name)
+			-- Alchemy, Blacksmithing, Leatherworking, or Tailoring
+			if skillLine == 171 or skillLine == 164 or skillLine == 165 or skillLine == 197 then
+				ns.print("Found a second spell for " .. name .. ". Please report this.")
+			elseif skillLine == 202 then
+				--Engineering Do nothing
+			else
+				local barBtn2 = CreateFrame("Button", nil, barBtn1, "SecureActionButtonTemplate");
+				barBtn2:SetPoint("TOPLEFT", barBtn1, "TOPRIGHT", btnbx, 0);
+				barBtn2:SetSize(18,18);
+				barBtn2:SetMouseClickEnabled(true);
+				barBtn2:RegisterForClicks("AnyUp", "AnyDown");
+				if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
+					--is Fishing nothing
+				else
+					name2, iconID2 = ns.getButton(skillLine, numSpells)
+				end
+--				print("name2 " ..name2.. ", iconID2 " ..iconID2)
+				barBtn2:SetNormalTexture(iconID2)
+				barBtn2:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
+				barBtn2:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines(); GameTooltip:AddLine(name2); GameTooltip:Show(); ns.mouseOverEnter(); end)
+				barBtn2:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
+				barBtn2:SetAttribute("type1", "spell");
+				barBtn2:SetAttribute("spell", name2);
+				bar.btn2 = barBtn2
+			end
+		end
+
+		-- Add to the array
+		bars[profName] = bar
+	else --if bar exists
+		bar:ClearAllPoints()
+	end
+
+	-- if the rank is in trainable range and not skill cap then turn bar red
+	bar:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", barx, y-4)
+	-- Place the first button on every draw, not only when the bar is new,
+	-- so Reverse applies without a reload. The second button is anchored
+	-- to the first and follows it.
+	bar.btn1:ClearAllPoints()
+	bar.btn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0)
+	bar:SetValue((rank + rankModifier)/maxRank)
+
+	if	rank >= maxRank - 25 and maxRank < SKILLCAP then
+		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.full)
+		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.half)
+		
+		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
+	elseif rank == maxRank then -- set maxed skill level bar royal blue
+		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
+		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
+		
+		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
+	else -- otherwise keep bar green
+		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
+		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
+		
+		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
+	end
+
+	ns.frame:SetHeight((y - 27)* -1)
+	ns.barFrame:SetHeight((y - 27)* -1)
+end
+
+function ns.updateData()
+	-- The bars carry secure action buttons, which can't be created, moved
+	-- or shown in combat. Defer the whole update until combat ends.
+	if InCombatLockdown() then
+		ns.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return
+	end
+	
+	-- Capture the SkillIndes for the players Professions
+	local prof1, prof2, archaeology, fishing, cooking = GetProfessions()
+
+	local profs = {}
+
+	if shSettings.options.shPrim1 == true then
+		-- Build an array of primary professions
+		tinsert(profs, prof1)
+	end	
+
+	if shSettings.options.shPrim2 == true then
+		-- Build an array of primary professions
+		tinsert(profs, prof2)
+	end
+
+	if shSettings.options.shArch == true then
+		-- Build an array of primary professions
+		tinsert(profs, archaeology)
+	end
+
+	if shSettings.options.shFish == true then
+		-- Build an array of primary professions
+		tinsert(profs, fishing)
+	end
+
+	if shSettings.options.shCook == true then
+		-- Build an array of primary professions
+		tinsert(profs, cooking)
+	end
+
+--	table.foreach(profs, print)
+	-- Each bar's vertical offset in the window, 18 lower for each bar
+	local y = -19
+	-- Names of the professions drawn this update, for ns.cleanUp
+	local shown = {}
+	for k, v in pairs(profs) do
+		-- Fetch the details for each Profession
+		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
+		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
+		-- Pick the cap only once skillLine holds this profession's ID.
+		local skillCap
+		if skillLine == 794 then
+			skillCap = ns.skillCaps.archCap
+		else
+			skillCap = ns.skillCaps.twwCap
+		end
+--		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
+		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
+		y = y - 18
+
+		shown[name] = true
+	end
+	ns.cleanUp(shown)
+end
+
+-- Shows the bars of the professions drawn this update and hides the
+-- rest, such as a bar turned off in options or a profession unlearned.
+function ns.cleanUp(shown)
+	for name, bar in pairs(bars) do
+		bar:SetShown(shown[name] == true)
+	end
+end
+
+-- Returns the name and icon of a profession's extra spell, the Spells
+-- entry in ns.skillNames, or nothing when spellNum isn't 2 or the
+-- profession has no extra spell.
+function ns.getButton(skillLine, spellNum)
+	if spellNum ~= 2 then return end
+	local profession = ns.skillNames["_" .. skillLine]
+	local spell = profession and profession.Spells
+	if not spell then return end
+	-- The parentheses keep only GetSpellTexture's first return, the icon.
+	return C_Spell.GetSpellName(spell.ID), (C_Spell.GetSpellTexture(spell.ID))
+end
