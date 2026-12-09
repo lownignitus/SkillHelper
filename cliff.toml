@@ -15,7 +15,7 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group }}
 {% for commit in commits %}
-- {{ commit.message | upper_first }} ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/lownignitus/SkillHelper/commit/{{ commit.id }}))\
+- {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | upper_first }} ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/lownignitus/SkillHelper/commit/{{ commit.id }}))\
 {% endfor %}
 {% endfor %}\n
 """
