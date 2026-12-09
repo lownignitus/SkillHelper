@@ -1,5 +1,11 @@
 # Skill Helper Changelog
 
+## [6.0.1] - December 09, 2026
+
+### Maintenance
+
+- Label breaking changes in the changelog ([e9af59c](https://github.com/lownignitus/SkillHelper/commit/e9af59c2f4c706c4a424cff319015888af9884bb))
+
 ## [6.0.0] - December 09, 2026
 
 ### Bug Fixes
@@ -38,7 +44,7 @@
 ### New Features
 
 - Apply the Reverse setting without a reload ([7fe6ca3](https://github.com/lownignitus/SkillHelper/commit/7fe6ca34bda79464f4848856e42d21b89657d4a0))
-- Replace the minimap button with the addon compartment ([ed35df2](https://github.com/lownignitus/SkillHelper/commit/ed35df2a3189d706c61b2b028173e6a84e23951e))
+- **Breaking:** Replace the minimap button with the addon compartment ([ed35df2](https://github.com/lownignitus/SkillHelper/commit/ed35df2a3189d706c61b2b028173e6a84e23951e))
 - Add an Addon Compartment entry ([5797631](https://github.com/lownignitus/SkillHelper/commit/5797631f850bc609ccb7e1d9ae30302b73c0a9f1))
 
 ### Refactored
