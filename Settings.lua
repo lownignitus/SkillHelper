@@ -139,14 +139,15 @@ end
 
 function ns.locker()
 	-- Remember shLock is backwards. true for unlocked and false for locked
+	-- The lock button exists only in the new layout, so check for it.
 	if shSettings.options.shLock == true then
 		shSettings.options.shLock = false
-		ns.lockButton:SetChecked(false)
+		if ns.lockButton then ns.lockButton:SetChecked(false) end
 		ns.frame:EnableMouse(false)
 		ns.print("Window |cffff0000locked|r!")
 	elseif shSettings.options.shLock == false then
 		shSettings.options.shLock = true
-		ns.lockButton:SetChecked(true)
+		if ns.lockButton then ns.lockButton:SetChecked(true) end
 		ns.frame:EnableMouse(true)
 		ns.print("Window |cff00ff00unlocked|r!")
 	end
