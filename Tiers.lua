@@ -4,27 +4,47 @@
 
 local addonName, ns = ...
 
--- Returns a profession's expansion tiers in the order the game lists
--- them, newest first as far as seen in game. professionID is the
--- skillLine GetProfessionInfo returns, such as 171 for Alchemy. Each
--- tier is { id, name, rank, modifier, max, trained }. An untrained tier
--- reads 0/0, so trained means max is above 0. A profession without
--- tiers, such as Archaeology, returns an empty list. Works with the
--- profession window closed.
-function ns.getTiers(professionID)
-	local tiers = {}
+-- Returns the skill line IDs of a profession's expansion tiers, newest
+-- first. Cooking and Fishing come from ns.tierIDs (Data.lua), because
+-- the game's tier list leaves them out; every other profession comes
+-- from that list, in its own order, which is newest first as seen in
+-- game. A profession without tiers, such as Archaeology, gets none.
+local function getTierIDs(professionID)
+	if ns.tierIDs[professionID] then
+		return ns.tierIDs[professionID]
+	end
+	local ids = {}
 	for _, id in ipairs(C_TradeSkillUI.GetAllProfessionTradeSkillLines()) do
 		local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
 		if info and info.parentProfessionID == professionID then
-			tinsert(tiers, {
-				id = id,
-				name = info.expansionName,
-				rank = info.skillLevel,
-				modifier = info.skillModifier,
-				max = info.maxSkillLevel,
-				trained = info.maxSkillLevel > 0,
-			})
+			tinsert(ids, id)
 		end
+	end
+	return ids
+end
+
+-- Returns a profession's expansion tiers, newest first. professionID is
+-- the skillLine GetProfessionInfo returns, such as 171 for Alchemy. Each
+-- tier is { id, name, rank, modifier, max, trained }. Levels come from
+-- C_SkillInfo, the character's skill list, which is ready at login and
+-- has no entry for an untrained tier; an untrained tier reads 0/0. The
+-- levels C_TradeSkillUI gives read 0/0 for every tier until a
+-- profession window has opened in the session, so only its names are
+-- used here.
+function ns.getTiers(professionID)
+	local tiers = {}
+	for _, id in ipairs(getTierIDs(professionID)) do
+		local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
+		local skill = C_SkillInfo.GetSkillLineInfoByID(id)
+		local trained = skill ~= nil and skill.maxRank > 0
+		tinsert(tiers, {
+			id = id,
+			name = info and info.expansionName or "",
+			rank = trained and skill.rank or 0,
+			modifier = trained and skill.modifier or 0,
+			max = trained and skill.maxRank or 0,
+			trained = trained,
+		})
 	end
 	return tiers
 end

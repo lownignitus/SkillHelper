@@ -133,6 +133,21 @@ ns.skillNames = {
 				}				
 			}
 
+-- Expansion tier skill lines of Cooking and Fishing, newest first, keyed
+-- by profession (185 Cooking, 356 Fishing). The game's tier list,
+-- C_TradeSkillUI.GetAllProfessionTradeSkillLines(), leaves these two
+-- out, though it lists the tiers of every other profession. IDs from
+-- warcraft.wiki.gg TradeSkillLineID, checked in game by name, parent
+-- and expansion on 2026-12-10. Each new expansion adds one ID at the top
+-- of each list. The BfA IDs are lower than Legion's, so keep this
+-- order rather than sorting.
+ns.tierIDs = {
+	-- Midnight, Khaz Algar, Dragon Isles, Shadowlands, BfA, Legion,
+	-- Draenor, Pandaria, Cataclysm, Northrend, Outland, Classic
+	[185] = { 2908, 2873, 2824, 2752, 2541, 2542, 2543, 2544, 2545, 2546, 2547, 2548 },
+	[356] = { 2911, 2876, 2826, 2754, 2585, 2586, 2587, 2588, 2589, 2590, 2591, 2592 },
+}
+
 ns.skillCaps = {
 	["SKILLCAP"] = 0,
 	["classicCap"] = 300,
