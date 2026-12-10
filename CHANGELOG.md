@@ -1,5 +1,37 @@
 # Skill Helper Changelog
 
+## [6.1.0] - December 10, 2026
+
+### Bug Fixes
+
+- Keep the bar's tier on the first open after login ([e1d1689](https://github.com/lownignitus/SkillHelper/commit/e1d16899a0356f28ba44194aabd4f3b76f229f70))
+- Clear the stale filter reset button on tier change ([7f349f1](https://github.com/lownignitus/SkillHelper/commit/7f349f1544014a95755846ab0b8475373d321a67))
+- Open auto bars on the highest tier learned ([6edb72b](https://github.com/lownignitus/SkillHelper/commit/6edb72bcc836f21d4f01a289bf137365f137aa4d))
+- Open the profession window in one click after closing it ([7262c1a](https://github.com/lownignitus/SkillHelper/commit/7262c1a7c12778c35ec79a75162d56b63b4bc5f3))
+- Place the training alert at the bar's left edge ([cb60c0f](https://github.com/lownignitus/SkillHelper/commit/cb60c0fc2827cc6cd47016591d949f04497129fe))
+
+### Documentation
+
+- Describe tiers, the tier menu and the training alert ([3b5451b](https://github.com/lownignitus/SkillHelper/commit/3b5451b54bd76e5cb419731414c3cd38cee377ea))
+
+### Maintenance
+
+- Reword the Notes line as a player-facing summary ([935346b](https://github.com/lownignitus/SkillHelper/commit/935346b502e1be02623a559a5ee8bfd99a0d5c68))
+
+### New Features
+
+- Open the profession window on the pinned tier ([a4b843b](https://github.com/lownignitus/SkillHelper/commit/a4b843b693ce2a7b50778cbb4b132450ea5c3802))
+- Mark pinned bars with a pin icon ([22201c8](https://github.com/lownignitus/SkillHelper/commit/22201c83b517b94c44ff11793838e1a0d586e99f))
+- Add a right-click menu to pick a bar's tier ([3451bc6](https://github.com/lownignitus/SkillHelper/commit/3451bc68f4c9ed7b06e5f3a2d4880de4efebde95))
+- Save a pinned tier for each bar ([8982c7e](https://github.com/lownignitus/SkillHelper/commit/8982c7eb821fa99dbf463fc2614b32606721ff17))
+- Show tiers and a new-tier alert instead of the red bar ([a0b7e62](https://github.com/lownignitus/SkillHelper/commit/a0b7e62caa0d5ec9409cd23c9b2b271094ef988a))
+- Read tier levels at login and add cooking and fishing ([8f89609](https://github.com/lownignitus/SkillHelper/commit/8f8960925732ed93328ea672f7fbcf5eb7153e55))
+- Add a module that reads profession tiers ([7c9f951](https://github.com/lownignitus/SkillHelper/commit/7c9f951e1bea52ee73caed884831d7f99e0cb845))
+
+### Refactored
+
+- Remove the unused training colors ([241017c](https://github.com/lownignitus/SkillHelper/commit/241017cfd38a10cfc939099b5c44bc77a05b8ea8))
+
 ## [6.0.1] - December 09, 2026
 
 ### Maintenance
