@@ -92,6 +92,9 @@ local function openTierMenu(bar)
 	end)
 end
 
+-- True once the reset check below is hooked onto the professions frame.
+local resetHooked = false
+
 -- Opens a profession's window on the bar's tier: the pinned tier, or
 -- Auto's, the highest tier learned. The window's expansion choice, in
 -- its filter menu, is the profession's child skill line, and the window
@@ -109,6 +112,19 @@ function ns.openProfession(skillLine)
 		tier = ns.getAutoTier(tiers)
 	end
 	if tier and ProfessionsFrame_LoadUI() then
+		-- The filter's reset button (the X) shows when the filters differ
+		-- from the defaults, the newest learned tier among them, but the
+		-- frame only rechecks it on a change of profession, not of tier
+		-- (Blizzard_ProfessionsFrame.lua:236-241). Opening on another tier
+		-- would leave the X from the last tier, so recheck it each time
+		-- the frame takes a tier. hooksecurefunc runs after Blizzard's
+		-- function and leaves it untouched.
+		if not resetHooked then
+			hooksecurefunc(ProfessionsFrame, "SetProfessionInfo", function(frame)
+				frame.CraftingPage.RecipeList.FilterDropdown:ValidateResetState()
+			end)
+			resetHooked = true
+		end
 		ProfessionsFrame:SetOpenRecipeResponse(tier.id)
 	end
 	C_TradeSkillUI.OpenTradeSkill(skillLine)
