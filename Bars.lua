@@ -181,6 +181,17 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		alert:SetPoint("LEFT", bar, "LEFT", 2, 0)
 		bar.alert = alert
 
+		-- The pin mark at the bar's right edge, shown while the bar's tier
+		-- is pinned. friends-icon-pinned is the pin Blizzard's Recent
+		-- Allies list marks pinned players with. Scale it to 14 high and
+		-- keep the atlas's shape.
+		local pin = bar:CreateTexture(nil, "OVERLAY")
+		pin:SetAtlas("friends-icon-pinned", true)
+		w, h = pin:GetSize()
+		pin:SetSize(w * 14 / h, 14)
+		pin:SetPoint("RIGHT", bar, "RIGHT", -2, 0)
+		bar.pin = pin
+
 		-- Text formatting for the text on the Skill Bar
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
 
@@ -269,6 +280,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		bar.levelText = "not trained"
 	end
 	bar.alert:SetShown(newTierName ~= nil)
+	bar.pin:SetShown(pinned == true)
 
 	if maxRank > 0 and rank == maxRank then -- set maxed skill level bar royal blue
 		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
