@@ -92,18 +92,23 @@ local function openTierMenu(bar)
 	end)
 end
 
--- Opens a profession's window, on the pinned tier when the bar is
--- pinned to a trained one. The window's expansion choice, in its filter
--- menu, is the profession's child skill line, so this opens it already
+-- Opens a profession's window on the bar's tier: the pinned tier, or
+-- Auto's, the highest tier learned. The window's expansion choice, in
+-- its filter menu, is the profession's child skill line, and the window
+-- keeps the last one chosen, so always set it. This opens it already
 -- set, the way Blizzard opens a recipe link on its tier: leave the frame
 -- a request, then open the profession, and the frame applies the request
 -- when the profession's data arrives (ProfessionsUtil.lua,
 -- OpenProfessionFrameToRecipe). An untrained tier isn't among the
--- window's expansions, so Auto and untrained pins open as the game
--- chooses.
+-- window's expansions, so an untrained pin opens on Auto's tier. A
+-- profession without tiers opens as the game chooses.
 function ns.openProfession(skillLine)
-	local tier, pinned = ns.getShownTier(skillLine, ns.getTiers(skillLine))
-	if pinned and tier.trained and ProfessionsFrame_LoadUI() then
+	local tiers = ns.getTiers(skillLine)
+	local tier = ns.getShownTier(skillLine, tiers)
+	if not (tier and tier.trained) then
+		tier = ns.getAutoTier(tiers)
+	end
+	if tier and ProfessionsFrame_LoadUI() then
 		ProfessionsFrame:SetOpenRecipeResponse(tier.id)
 	end
 	C_TradeSkillUI.OpenTradeSkill(skillLine)
