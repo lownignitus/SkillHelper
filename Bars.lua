@@ -92,6 +92,11 @@ local function openTierMenu(bar)
 	end)
 end
 
+-- Opens a profession's window.
+function ns.openProfession(skillLine)
+	C_TradeSkillUI.OpenTradeSkill(skillLine)
+end
+
 -- tierName is the expansion tier the bar shows, such as "Dragon Isles",
 -- or nil for a profession without tiers. newTierName is the newest
 -- tier's name when it isn't trained, which shows the alert, or nil.
@@ -213,13 +218,16 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		barBtn1:SetNormalTexture(iconID)
 		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); ns.mouseOverEnter(); end)
 		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
-		local state
-		barBtn1:SetScript("OnClick", function(self)  
-			if state == "close" or state == nil then 
-				state = C_TradeSkillUI.OpenTradeSkill(skillLine)
-			else
-				state = "close"
+		-- Closes the profession window when it shows this profession, or
+		-- opens it. Asks the game rather than remembering, because the
+		-- window also closes with its X button or Escape. ProfessionsFrame
+		-- is nil until Blizzard_Professions loads.
+		barBtn1:SetScript("OnClick", function(self)
+			local base = C_TradeSkillUI.GetBaseProfessionInfo()
+			if ProfessionsFrame and ProfessionsFrame:IsShown() and base and base.professionID == skillLine then
 				C_TradeSkillUI.CloseTradeSkill()
+			else
+				ns.openProfession(skillLine)
 			end
 		end);
 		bar.btn1 = barBtn1
