@@ -92,8 +92,50 @@ local function openTierMenu(bar)
 	end)
 end
 
--- True once the reset check below is hooked onto the professions frame.
-local resetHooked = false
+-- The tier the last profession button click asked the window for,
+-- { skillLine, tierID }, until the window's next SetTab.
+local pendingTier
+
+-- Hooks the professions frame once it exists. hooksecurefunc runs our
+-- function after Blizzard's and leaves Blizzard's untouched.
+local frameHooked = false
+local function hookProfessionsFrame()
+	if frameHooked then
+		return
+	end
+	frameHooked = true
+
+	-- The filter's reset button (the X) shows when the filters differ
+	-- from the defaults, the newest learned tier among them, but the
+	-- frame only rechecks it on a change of profession, not of tier
+	-- (Blizzard_ProfessionsFrame.lua:236-241). Opening on another tier
+	-- would leave the X from the last tier, so recheck it each time the
+	-- frame takes a tier.
+	hooksecurefunc(ProfessionsFrame, "SetProfessionInfo", function(frame)
+		frame.CraftingPage.RecipeList.FilterDropdown:ValidateResetState()
+	end)
+
+	-- The first time the window opens in a session, its recipes tab has
+	-- no saved filters yet, so SetTab applies the default ones, which
+	-- select the newest learned tier and undo the request
+	-- (Blizzard_ProfessionsFrame.lua:165, 495; Blizzard_Professions.lua:
+	-- 1166, 1210). Select the asked-for tier again after SetTab, with the
+	-- event the window's own filter menu sends (Blizzard_Professions.lua:
+	-- 1300). Later opens keep the tier, so this does nothing then.
+	hooksecurefunc(ProfessionsFrame, "SetTab", function()
+		local pending = pendingTier
+		pendingTier = nil
+		if not pending then
+			return
+		end
+		local base = C_TradeSkillUI.GetBaseProfessionInfo()
+		local child = C_TradeSkillUI.GetChildProfessionInfo()
+		if base and base.professionID == pending.skillLine and child and child.professionID ~= pending.tierID then
+			local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(pending.tierID)
+			EventRegistry:TriggerEvent("Professions.SelectSkillLine", info)
+		end
+	end)
+end
 
 -- Opens a profession's window on the bar's tier: the pinned tier, or
 -- Auto's, the highest tier learned. The window's expansion choice, in
@@ -111,20 +153,10 @@ function ns.openProfession(skillLine)
 	if not (tier and tier.trained) then
 		tier = ns.getAutoTier(tiers)
 	end
+	pendingTier = nil
 	if tier and ProfessionsFrame_LoadUI() then
-		-- The filter's reset button (the X) shows when the filters differ
-		-- from the defaults, the newest learned tier among them, but the
-		-- frame only rechecks it on a change of profession, not of tier
-		-- (Blizzard_ProfessionsFrame.lua:236-241). Opening on another tier
-		-- would leave the X from the last tier, so recheck it each time
-		-- the frame takes a tier. hooksecurefunc runs after Blizzard's
-		-- function and leaves it untouched.
-		if not resetHooked then
-			hooksecurefunc(ProfessionsFrame, "SetProfessionInfo", function(frame)
-				frame.CraftingPage.RecipeList.FilterDropdown:ValidateResetState()
-			end)
-			resetHooked = true
-		end
+		hookProfessionsFrame()
+		pendingTier = { skillLine = skillLine, tierID = tier.id }
 		ProfessionsFrame:SetOpenRecipeResponse(tier.id)
 	end
 	C_TradeSkillUI.OpenTradeSkill(skillLine)
