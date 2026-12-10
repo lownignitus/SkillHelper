@@ -21,9 +21,6 @@ ns.defaults = {
 		["maxr"] = 62/255,
 		["maxg"] = 105/255,
 		["maxb"] = 1,
-		["trainr"] = 0.7,
-		["traing"] = 0,
-		["trainb"] = 0,
 		["baser"] = 0,
 		["baseg"] = 0.7,
 		["baseb"] = 0,
@@ -41,7 +38,12 @@ ns.defaults = {
 		["shCook"] = true,
 		["shRev"] = false,
 		["shNewLayout"] = true,
-	}
+	},
+	-- Pinned tiers, keyed by profession ID (the skillLine of
+	-- GetProfessionInfo), each the skill line ID of the tier its bar
+	-- shows. A profession with no entry shows Auto, the highest tier
+	-- learned.
+	["tiers"] = {},
 }
 
 -- Copy every key of src into dst where dst lacks it or holds another
@@ -49,7 +51,9 @@ ns.defaults = {
 -- ns.svCheck(ns.defaults, nil) returns a fresh deep copy of the defaults.
 -- Keys in dst that src lacks are removed, so saved settings hold only
 -- the current ones: every new setting needs an entry in ns.defaults, or
--- the next login erases it.
+-- the next login erases it. An empty table in src holds free-form saved
+-- data, such as the pinned tiers, so its saved contents are kept as
+-- they are.
 function ns.svCheck(src, dst)
 	if type(src) ~= "table" then return {} end
 	if type(dst) ~= "table" then dst = {} end
@@ -60,7 +64,11 @@ function ns.svCheck(src, dst)
 		end
 	end
 	for k, v in pairs(src) do
-		if type(v) == "table" then
+		if type(v) == "table" and next(v) == nil then
+			if type(dst[k]) ~= "table" then
+				dst[k] = {}
+			end
+		elseif type(v) == "table" then
 			dst[k] = ns.svCheck(v,dst[k])
 		elseif type(v) ~= type(dst[k]) then
 			dst[k] = v
@@ -82,6 +90,8 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		ns.info()
 	elseif msg == "test" then
 		ns.updateData()
+	elseif msg == "tiers" then
+		ns.printTiers()
 	else
 		ns.print("Type /shelper followed by:")
 		print("  |cffffd100toggle|r: show or hide the window")

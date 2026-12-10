@@ -12,17 +12,27 @@ This update comes with no promise of more. LownIgnitus is retired from WoW, and 
 
 One bar for each profession you have: both primary professions, Archaeology, Fishing and Cooking. Each bar reads `Name: rank+bonus/max`.
 
-| Bar color | Meaning |
+Every profession except Archaeology has a separate skill for each expansion, such as Dragon Isles Alchemy or Classic Alchemy. These are its tiers. A bar shows the highest tier you have learned, unless you pin another.
+
+| On the bar | Meaning |
 |---|---|
 | Green | Normal progress. |
-| Red | You are close to your current maximum and can train to raise it. |
-| Blue | Your rank has reached its maximum. |
+| Blue | Your rank has reached the tier's maximum. |
+| Red **!** at the left | The newest expansion's tier isn't trained yet. It stays until you train it, whichever tier the bar shows. |
+| Pin at the right | You pinned this bar to a tier. |
 
-The red training alert comes from the older trainer-based skill caps and is being reviewed for Midnight's professions.
+Hover over a bar to see its tier, your level in it, whether it is pinned, and which tier is untrained.
+
+### Choosing a tier
+
+Right-click a bar to choose the tier it shows. The menu lists **Auto** first, then every tier from the newest expansion down to Classic, with your level in each. Untrained tiers have a red **!**.
+
+- **Auto** shows the highest tier you have learned, and moves up when you learn a newer one.
+- **Pick a tier** to pin the bar to it, trained or not, for example to level an older expansion's tier. Your choice is saved per character.
 
 Beside each bar:
 
-- **Profession button:** opens or closes the profession's window. For Herbalism, Mining, Skinning and Fishing it shows the profession's journal.
+- **Profession button:** opens or closes the profession's window, on the bar's tier. A bar pinned to an untrained tier opens on the highest tier you have learned, since the window only lists learned tiers. For Herbalism, Mining, Skinning and Fishing it shows the profession's journal.
 - **Spell button**, where the profession has one: Disenchant, Prospecting, Milling, Survey, Cooking Fire, or the gathering profession's own spell.
 
 The window hides itself during pet battles and comes back when the battle ends.
@@ -71,7 +81,8 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 
 | File | Holds |
 |---|---|
-| `Data.lua` | Profession data, second-button spells, skill caps and backdrop styles |
+| `Data.lua` | Profession data, second-button spells, Cooking and Fishing tier IDs, and backdrop styles |
+| `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows |
 | `Settings.lua` | Saved settings defaults, slash commands and the toggles behind them |
 | `Options.lua` | The options page and the addon list entry |
 | `Bars.lua` | Draws and updates the profession bars and their buttons |
@@ -79,5 +90,7 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | `Core.lua` | Events and startup |
 
 The bars carry secure action buttons, which the game won't let addons create or change in combat. Updates during combat wait until it ends.
+
+Tier levels come from `C_SkillInfo`, which is ready at login; `C_TradeSkillUI` reads every tier as 0/0 until a profession window has opened. The game's list of tiers leaves out Cooking and Fishing, so their tier IDs are kept in `Data.lua`: add each new expansion's tier ID at the top of both lists.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `release.sh` cuts a release from `master`: it sets the version and date in `SkillHelper.toc`, regenerates `CHANGELOG.md` with [git-cliff](https://git-cliff.org/), then tags and pushes. Run `./release.sh` to let git-cliff pick the next version from the commits, or `./release.sh 6.0.0` to set it.
