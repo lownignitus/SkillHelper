@@ -27,6 +27,71 @@ local function barTooltip(bar)
 	GameTooltip:Show()
 end
 
+-- The red "!" as text, for the tier menu: the QuestNormal atlas at 14
+-- high, keeping its shape, tinted like the bar's alert. Text can't turn
+-- the atlas gray first, so its red may look a little warmer. Built on
+-- first use, once the atlas data is surely loaded.
+local alertMarkup
+local function getAlertMarkup()
+	if not alertMarkup then
+		local info = C_Texture.GetAtlasInfo("QuestNormal")
+		local width = math.floor(info.width * 14 / info.height + 0.5)
+		alertMarkup = CreateAtlasMarkup("QuestNormal", width, 14, 0, 0, 255, 77, 77)
+	end
+	return alertMarkup
+end
+
+-- Opens a bar's tier menu on right-click: Auto first, then every tier
+-- newest first with its level, untrained tiers marked with the red "!".
+-- Picking an entry pins that tier, or unpins for Auto, and redraws. In
+-- combat the pin saves and the redraw waits for combat to end, as
+-- ns.updateData does. A profession without tiers, such as Archaeology,
+-- has no menu.
+local function openTierMenu(bar)
+	local skillLine = bar.skillLine
+	local tiers = ns.getTiers(skillLine)
+	if #tiers == 0 then
+		return
+	end
+	local auto = ns.getAutoTier(tiers)
+
+	-- A radio's data is the tier ID it pins, or 0 for Auto. The selected
+	-- radio is the tier the bar shows, so a pin that no longer matches a
+	-- tier shows Auto selected, as the bar does.
+	local function isSelected(id)
+		local shown, pinned = ns.getShownTier(skillLine, tiers)
+		return (pinned and shown.id or 0) == id
+	end
+	local function setSelected(id)
+		if id == 0 then
+			shSettings.tiers[skillLine] = nil
+		else
+			shSettings.tiers[skillLine] = id
+		end
+		ns.updateData()
+		return MenuResponse.Close
+	end
+
+	MenuUtil.CreateContextMenu(bar, function(owner, root)
+		root:CreateTitle(bar.profName)
+		local autoText = "Auto"
+		if auto then
+			autoText = "Auto (" .. auto.name .. ")"
+		end
+		root:CreateRadio(autoText, isSelected, setSelected, 0)
+		root:CreateDivider()
+		for _, tier in ipairs(tiers) do
+			local text
+			if tier.trained then
+				text = format("%s: %d/%d", tier.name, tier.rank + tier.modifier, tier.max)
+			else
+				text = tier.name .. " " .. getAlertMarkup()
+			end
+			root:CreateRadio(text, isSelected, setSelected, tier.id)
+		end
+	end)
+end
+
 -- tierName is the expansion tier the bar shows, such as "Dragon Isles",
 -- or nil for a profession without tiers. newTierName is the newest
 -- tier's name when it isn't trained, which shows the alert, or nil.
@@ -90,6 +155,12 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		bar:SetValue(fill)
 		bar:SetScript("OnEnter", function(self) barTooltip(self); ns.mouseOverEnter(); end)
 		bar:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
+		bar:SetScript("OnMouseUp", function(self, button)
+			if button == "RightButton" then
+				GameTooltip:Hide()
+				openTierMenu(self)
+			end
+		end)
 
 		-- The text on the Skill Bar
 		local barTxt = bar:CreateFontString(nil, "ARTWORK");
@@ -188,6 +259,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 
 	-- What the bar's tooltip shows, read when the mouse enters
 	bar.profName = profName
+	bar.skillLine = skillLine
 	bar.tierName = tierName
 	bar.newTierName = newTierName
 	bar.pinned = pinned
