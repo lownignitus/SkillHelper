@@ -7,14 +7,33 @@ local addonName, ns = ...
 -- Frames Table
 local bars = {}
 
-function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, SKILLCAP, y)
+-- Shows a bar's tooltip: the profession, the tier the bar shows with its
+-- level, and a red line when the newest tier isn't trained.
+local function barTooltip(bar)
+	GameTooltip:SetOwner(bar, "ANCHOR_TOP")
+	GameTooltip:ClearLines()
+	GameTooltip:AddLine(bar.profName)
+	if bar.tierName then
+		GameTooltip:AddLine(bar.tierName .. ": " .. bar.levelText, 1, 1, 1)
+	else
+		GameTooltip:AddLine(bar.levelText, 1, 1, 1)
+	end
+	if bar.newTierName then
+		GameTooltip:AddLine(bar.newTierName .. " is not trained", 1, 0.3, 0.3)
+	end
+	GameTooltip:Show()
+end
+
+-- tierName is the expansion tier the bar shows, such as "Dragon Isles",
+-- or nil for a profession without tiers. newTierName is the newest
+-- tier's name when it isn't trained, which shows the alert, or nil.
+function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, y)
 	local name2, iconID2
 	local barx, btnax, btnbx
 	-- The gathering professions overwrite name with their journal spell's
 	-- name below, so keep the profession's own name for the bars table key
 	-- and the bar text. ns.cleanUp matches bars to professions by this name.
 	local profName = name
-	--name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, twwCap, y
 --	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
 	if shSettings.options.shRev == false then
 		-- Skill Bar XbPoint
@@ -58,14 +77,27 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetMinMaxValues(0,1)
 		bar:SetValue((rank + rankModifier)/maxRank)
-		bar:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
-		bar:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
+		bar:SetScript("OnEnter", function(self) barTooltip(self); ns.mouseOverEnter(); end)
+		bar:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
 
 		-- The text on the Skill Bar
 		local barTxt = bar:CreateFontString(nil, "ARTWORK");
 		barTxt:SetFont("Fonts\\FRIZQT__.TTF", 10);
 		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
 		bar.text = barTxt
+
+		-- The training alert, a red "!" left of the bar text, shown when
+		-- the newest tier isn't trained. QuestNormal is the yellow "!"
+		-- over quest givers, made gray and tinted red. Scale it to 16
+		-- high and keep the atlas's shape.
+		local alert = bar:CreateTexture(nil, "OVERLAY")
+		alert:SetAtlas("QuestNormal", true)
+		local w, h = alert:GetSize()
+		alert:SetSize(w * 16 / h, 16)
+		alert:SetDesaturated(true)
+		alert:SetVertexColor(1, 0.3, 0.3)
+		alert:SetPoint("RIGHT", bar.text, "LEFT", -2, 0)
+		bar.alert = alert
 
 		-- Text formatting for the text on the Skill Bar
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
@@ -135,7 +167,6 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		bar:ClearAllPoints()
 	end
 
-	-- if the rank is in trainable range and not skill cap then turn bar red
 	bar:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", barx, y-4)
 	-- Place the first button on every draw, not only when the bar is new,
 	-- so Reverse applies without a reload. The second button is anchored
@@ -144,12 +175,14 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 	bar.btn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0)
 	bar:SetValue((rank + rankModifier)/maxRank)
 
-	if	rank >= maxRank - 25 and maxRank < SKILLCAP then
-		bar:SetStatusBarColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.trainr, shSettings.colors.traing, shSettings.colors.trainb, shSettings.colors.half)
-		
-		bar.text:SetFormattedText("|cFFFF0000%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
-	elseif rank == maxRank then -- set maxed skill level bar royal blue
+	-- What the bar's tooltip shows, read when the mouse enters
+	bar.profName = profName
+	bar.tierName = tierName
+	bar.newTierName = newTierName
+	bar.levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
+	bar.alert:SetShown(newTierName ~= nil)
+
+	if rank == maxRank then -- set maxed skill level bar royal blue
 		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
 		
@@ -212,15 +245,23 @@ function ns.updateData()
 		-- Fetch the details for each Profession
 		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
 		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
-		-- Pick the cap only once skillLine holds this profession's ID.
-		local skillCap
-		if skillLine == 794 then
-			skillCap = ns.skillCaps.archCap
-		else
-			skillCap = ns.skillCaps.twwCap
+		-- The bar shows Auto's tier, the highest tier learned. A profession
+		-- without tiers, such as Archaeology, keeps GetProfessionInfo's
+		-- levels and has no tier name.
+		local tiers = ns.getTiers(skillLine)
+		local tier = ns.getAutoTier(tiers)
+		local tierName
+		if tier then
+			rank, rankModifier, maxRank, tierName = tier.rank, tier.modifier, tier.max, tier.name
+		end
+		-- The alert shows only when the newest tier isn't trained.
+		local newest = tiers[1]
+		local newTierName
+		if newest and not newest.trained then
+			newTierName = newest.name
 		end
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
-		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, skillCap, y)
+		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, y)
 		y = y - 18
 
 		shown[name] = true

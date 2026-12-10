@@ -1,6 +1,6 @@
 -- Title: Skill Helper
 -- Author: JerichoHM, LownIgnitus
--- Desc: Profession data, skill caps and backdrop styles shared by the other files
+-- Desc: Profession data, tier IDs and backdrop styles shared by the other files
 
 local addonName, ns = ...
 
@@ -146,21 +146,6 @@ ns.tierIDs = {
 	-- Draenor, Pandaria, Cataclysm, Northrend, Outland, Classic
 	[185] = { 2908, 2873, 2824, 2752, 2541, 2542, 2543, 2544, 2545, 2546, 2547, 2548 },
 	[356] = { 2911, 2876, 2826, 2754, 2585, 2586, 2587, 2588, 2589, 2590, 2591, 2592 },
-}
-
-ns.skillCaps = {
-	["SKILLCAP"] = 0,
-	["classicCap"] = 300,
-	["bcNRCataMopCap"] = 75,
-	["archCap"] = 150,
-	["wodLegionCap"] = 150,
-	["bfa"] = 175,
-	["slFish"] = 200,
-	["slGather"] = 150,
-	["slAlch"] = 175,
-	["slCraft"] = 100,
-	["slCook"] = 75,
-	["twwCap"] = 100,
 }
 
 ns.frameBG = { bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background.blp", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border.blp", tile = true, tileSize = 32, edgeSize = 16, insets = {left = 3, right = 3, top = 3, bottom = 3}}
