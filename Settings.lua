@@ -82,6 +82,8 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		ns.info()
 	elseif msg == "test" then
 		ns.updateData()
+	elseif msg == "tiers" then
+		ns.printTiers()
 	else
 		ns.print("Type /shelper followed by:")
 		print("  |cffffd100toggle|r: show or hide the window")
