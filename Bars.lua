@@ -86,7 +86,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
 		bar.text = barTxt
 
-		-- The training alert, a red "!" left of the bar text, shown when
+		-- The training alert, a red "!" at the bar's left edge, shown when
 		-- the newest tier isn't trained. QuestNormal is the yellow "!"
 		-- over quest givers, made gray and tinted red. Scale it to 16
 		-- high and keep the atlas's shape.
@@ -96,7 +96,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		alert:SetSize(w * 16 / h, 16)
 		alert:SetDesaturated(true)
 		alert:SetVertexColor(1, 0.3, 0.3)
-		alert:SetPoint("RIGHT", bar.text, "LEFT", -2, 0)
+		alert:SetPoint("LEFT", bar, "LEFT", 2, 0)
 		bar.alert = alert
 
 		-- Text formatting for the text on the Skill Bar
