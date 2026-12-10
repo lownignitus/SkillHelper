@@ -18,6 +18,9 @@ local function barTooltip(bar)
 	else
 		GameTooltip:AddLine(bar.levelText, 1, 1, 1)
 	end
+	if bar.tierName then
+		GameTooltip:AddLine(bar.pinned and "Pinned" or "Auto: the highest tier learned", 0.7, 0.7, 0.7)
+	end
 	if bar.newTierName then
 		GameTooltip:AddLine(bar.newTierName .. " is not trained", 1, 0.3, 0.3)
 	end
@@ -27,13 +30,21 @@ end
 -- tierName is the expansion tier the bar shows, such as "Dragon Isles",
 -- or nil for a profession without tiers. newTierName is the newest
 -- tier's name when it isn't trained, which shows the alert, or nil.
-function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, y)
+-- pinned is true when the player pinned the tier. A pinned tier may be
+-- untrained, with a maxRank of 0.
+function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, pinned, y)
 	local name2, iconID2
 	local barx, btnax, btnbx
 	-- The gathering professions overwrite name with their journal spell's
 	-- name below, so keep the profession's own name for the bars table key
 	-- and the bar text. ns.cleanUp matches bars to professions by this name.
 	local profName = name
+	-- How full the bar is. An untrained tier reads 0/0, so draw it empty
+	-- rather than divide by zero.
+	local fill = 0
+	if maxRank > 0 then
+		fill = (rank + rankModifier) / maxRank
+	end
 --	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
 	if shSettings.options.shRev == false then
 		-- Skill Bar XbPoint
@@ -76,7 +87,7 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		bar:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
 		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetMinMaxValues(0,1)
-		bar:SetValue((rank + rankModifier)/maxRank)
+		bar:SetValue(fill)
 		bar:SetScript("OnEnter", function(self) barTooltip(self); ns.mouseOverEnter(); end)
 		bar:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
 
@@ -173,16 +184,21 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 	-- to the first and follows it.
 	bar.btn1:ClearAllPoints()
 	bar.btn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0)
-	bar:SetValue((rank + rankModifier)/maxRank)
+	bar:SetValue(fill)
 
 	-- What the bar's tooltip shows, read when the mouse enters
 	bar.profName = profName
 	bar.tierName = tierName
 	bar.newTierName = newTierName
-	bar.levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
+	bar.pinned = pinned
+	if maxRank > 0 then
+		bar.levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
+	else
+		bar.levelText = "not trained"
+	end
 	bar.alert:SetShown(newTierName ~= nil)
 
-	if rank == maxRank then -- set maxed skill level bar royal blue
+	if maxRank > 0 and rank == maxRank then -- set maxed skill level bar royal blue
 		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
 		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
 		
@@ -245,11 +261,11 @@ function ns.updateData()
 		-- Fetch the details for each Profession
 		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
 		local name, iconLink, rank, maxRank, numSpells, spelloffset, skillLine, rankModifier, specializationIndex, specializationOffset = GetProfessionInfo(v)
-		-- The bar shows Auto's tier, the highest tier learned. A profession
-		-- without tiers, such as Archaeology, keeps GetProfessionInfo's
-		-- levels and has no tier name.
+		-- The bar shows the pinned tier, or Auto's, the highest tier
+		-- learned. A profession without tiers, such as Archaeology, keeps
+		-- GetProfessionInfo's levels and has no tier name.
 		local tiers = ns.getTiers(skillLine)
-		local tier = ns.getAutoTier(tiers)
+		local tier, pinned = ns.getShownTier(skillLine, tiers)
 		local tierName
 		if tier then
 			rank, rankModifier, maxRank, tierName = tier.rank, tier.modifier, tier.max, tier.name
@@ -261,7 +277,7 @@ function ns.updateData()
 			newTierName = newest.name
 		end
 --		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
-		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, y)
+		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, pinned, y)
 		y = y - 18
 
 		shown[name] = true

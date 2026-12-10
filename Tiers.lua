@@ -57,10 +57,27 @@ function ns.getAutoTier(tiers)
 	end
 end
 
+-- Returns the tier a bar shows, and true when it is pinned: the tier
+-- pinned in shSettings.tiers, which may be untrained, or Auto's tier.
+-- A pinned ID missing from the profession's tiers, such as one faction's
+-- BfA tier after a faction change, falls back to Auto. The pin stays
+-- saved, so it applies again if the tier comes back.
+function ns.getShownTier(professionID, tiers)
+	local pinned = shSettings.tiers[professionID]
+	if pinned then
+		for _, tier in ipairs(tiers) do
+			if tier.id == pinned then
+				return tier, true
+			end
+		end
+	end
+	return ns.getAutoTier(tiers), false
+end
+
 -- /shelper tiers: prints each profession's tiers, to check ns.getTiers
 -- against the game. The first line of each profession is what
 -- GetProfessionInfo reports; "Auto" marks the tier ns.getAutoTier picks,
--- which should be the same one.
+-- which should be the same one, and "Pinned" the tier pinned.
 function ns.printTiers()
 	local profs = { GetProfessions() }
 	-- GetProfessions returns nil for an empty slot, so walk all five.
@@ -71,6 +88,7 @@ function ns.printTiers()
 			ns.print(format("%s (%d): %s %d+%d/%d", name, skillLine, tostring(tierName), rank, modifier, max))
 			local tiers = ns.getTiers(skillLine)
 			local auto = ns.getAutoTier(tiers)
+			local shown, pinned = ns.getShownTier(skillLine, tiers)
 			if #tiers == 0 then
 				print("  no tiers")
 			end
@@ -80,6 +98,9 @@ function ns.printTiers()
 					note = " |cff00ff00Auto|r"
 				elseif not tier.trained then
 					note = " |cffff0000not trained|r"
+				end
+				if pinned and tier == shown then
+					note = note .. " |cff00ccffPinned|r"
 				end
 				print(format("  %d %s: %d+%d/%d%s", tier.id, tier.name, tier.rank, tier.modifier, tier.max, note))
 			end
