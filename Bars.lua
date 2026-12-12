@@ -17,39 +17,57 @@ ns.layouts = {}
 -- and the fade knows which layout to fade. nil until the first draw.
 ns.activeLayout = nil
 
+-- The badges as text, for the tooltip, the tier menu and the options
+-- page: each atlas 14 high, keeping its shape. The red "!" is QuestNormal
+-- tinted like the badge; text can't turn the atlas gray first, so its
+-- red may look a little warmer. The pin is friends-icon-pinned. Each is
+-- built on first use, once the atlas data is surely loaded.
+local MARKUP_HEIGHT = 14
+local markups = {}
+local function getMarkup(atlas, r, g, b)
+	if not markups[atlas] then
+		local info = C_Texture.GetAtlasInfo(atlas)
+		local width = math.floor(info.width * MARKUP_HEIGHT / info.height + 0.5)
+		if r then
+			markups[atlas] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT, 0, 0, r, g, b)
+		else
+			markups[atlas] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT)
+		end
+	end
+	return markups[atlas]
+end
+
+function ns.alertMarkup()
+	return getMarkup("QuestNormal", 255, 77, 77)
+end
+
+function ns.pinMarkup()
+	return getMarkup("friends-icon-pinned")
+end
+
 -- Shows a profession's tooltip on owner: the profession, the tier shown
--- with its level, and a red line when the newest tier isn't trained.
--- info is the profession's entry from ns.updateData.
+-- with its level, after the pin when it is pinned, whether it is pinned
+-- or Auto, and a red line after the "!" when the newest tier isn't
+-- trained. info is the profession's entry from ns.updateData.
 function ns.professionTooltip(owner, info)
 	GameTooltip:SetOwner(owner, "ANCHOR_TOP")
 	GameTooltip:ClearLines()
 	GameTooltip:AddLine(info.profName)
+	local level = info.levelText
 	if info.tierName then
-		GameTooltip:AddLine(info.tierName .. ": " .. info.levelText, 1, 1, 1)
-	else
-		GameTooltip:AddLine(info.levelText, 1, 1, 1)
+		level = info.tierName .. ": " .. level
 	end
+	if info.pinned then
+		level = ns.pinMarkup() .. " " .. level
+	end
+	GameTooltip:AddLine(level, 1, 1, 1)
 	if info.tierName then
 		GameTooltip:AddLine(info.pinned and "Pinned" or "Auto: the highest tier learned", 0.7, 0.7, 0.7)
 	end
 	if info.newTierName then
-		GameTooltip:AddLine(info.newTierName .. " is not trained", 1, 0.3, 0.3)
+		GameTooltip:AddLine(ns.alertMarkup() .. " " .. info.newTierName .. " is not trained", 1, 0.3, 0.3)
 	end
 	GameTooltip:Show()
-end
-
--- The red "!" as text, for the tier menu: the QuestNormal atlas at 14
--- high, keeping its shape, tinted like the bar's alert. Text can't turn
--- the atlas gray first, so its red may look a little warmer. Built on
--- first use, once the atlas data is surely loaded.
-local alertMarkup
-local function getAlertMarkup()
-	if not alertMarkup then
-		local info = C_Texture.GetAtlasInfo("QuestNormal")
-		local width = math.floor(info.width * 14 / info.height + 0.5)
-		alertMarkup = CreateAtlasMarkup("QuestNormal", width, 14, 0, 0, 255, 77, 77)
-	end
-	return alertMarkup
 end
 
 -- Opens a profession's tier menu on owner: Auto first, then every tier
@@ -96,7 +114,7 @@ function ns.openTierMenu(owner, info)
 			if tier.trained then
 				text = format("%s: %d/%d", tier.name, tier.rank + tier.modifier, tier.max)
 			else
-				text = tier.name .. " " .. getAlertMarkup()
+				text = tier.name .. " " .. ns.alertMarkup()
 			end
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
