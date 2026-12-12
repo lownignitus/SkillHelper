@@ -46,22 +46,19 @@ local ICON_CROP = 0.07
 -- and the black disc, fading with the icon, hides them further still.
 local ICON_FLOOR = 0.5
 
--- The professions book at one end of the rings, a little larger than a
--- ring: the professions book's own portrait (Blizzard_ProfessionsBook.lua
--- :222), cut round, in the golden minimap button ring, the pairing
--- Blizzard uses in ItemDisplay.xml:78-87. The ring texture is 64 pixels
--- with the ring's center at (19, 18) from its top left and an outer
--- diameter of about 37 (a hypothesis from that pairing and the minimap
--- buttons), so it is scaled to BOOK_SIZE. The portrait sits over the
--- ring's inner part, BOOK_EDGE in from its outer edge, which thins it.
-local BOOK_SIZE      = 44
-local BOOK_EDGE      = 4
-local BOOK_ART       = "Interface\\Spellbook\\Spellbook-Icon"
-local BOOK_RING      = "Interface\\Minimap\\MiniMap-TrackingBorder"
-local BOOK_RING_FILE = 64
-local BOOK_RING_SPAN = 37
-local BOOK_RING_X    = 19
-local BOOK_RING_Y    = 18
+-- The professions book at one end of the rings, 25% larger than a ring:
+-- the professions book's own portrait (Blizzard_ProfessionsBook.lua:222),
+-- cut round, in Blizzard's gold communities ring, a centered ring atlas.
+-- Blizzard sizes that ring 78 around a 63 round icon, centered on it
+-- (CommunitiesInvitationFrame.xml:56-110), so the portrait is that share
+-- of the ring, under it. The portrait has a black background around the
+-- book; BOOK_ZOOM leaves out that much of each side, so the book fills
+-- more of the circle.
+local BOOK_SIZE  = 50
+local BOOK_SHARE = 63 / 78
+local BOOK_ZOOM  = 0.12
+local BOOK_ART   = "Interface\\Spellbook\\Spellbook-Icon"
+local BOOK_RING  = "communities-ring-gold"
 
 -- The bag bar's arrow (MainMenuBarBagButtonTemplates.xml:63-87), between
 -- the book and the rings: its size along the rings and across them, and
@@ -290,15 +287,14 @@ local function makeBook()
 	local button = CreateFrame("Button", nil, row)
 	button:SetSize(BOOK_SIZE, BOOK_SIZE)
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	local ring = button:CreateTexture(nil, "ARTWORK")
-	ring:SetTexture(BOOK_RING)
-	local size = BOOK_SIZE * BOOK_RING_FILE / BOOK_RING_SPAN
-	local scale = size / BOOK_RING_FILE
-	ring:SetSize(size, size)
-	ring:SetPoint("TOPLEFT", button, "CENTER", -BOOK_RING_X * scale, BOOK_RING_Y * scale)
-	local art = makeCircle(button, "OVERLAY", 0, BOOK_EDGE)
+	local inset = BOOK_SIZE * (1 - BOOK_SHARE) / 2
+	local art = makeCircle(button, "ARTWORK", 0, inset)
 	art:SetTexture(BOOK_ART)
-	local highlight = makeCircle(button, "HIGHLIGHT", 0, BOOK_EDGE)
+	art:SetTexCoord(BOOK_ZOOM, 1 - BOOK_ZOOM, BOOK_ZOOM, 1 - BOOK_ZOOM)
+	local ring = button:CreateTexture(nil, "OVERLAY")
+	ring:SetAtlas(BOOK_RING)
+	ring:SetAllPoints()
+	local highlight = makeCircle(button, "HIGHLIGHT", 0, inset)
 	highlight:SetTexture(HIGHLIGHT)
 	highlight:SetBlendMode("ADD")
 	button:SetScript("OnEnter", function(self)
