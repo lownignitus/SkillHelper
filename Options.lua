@@ -126,6 +126,34 @@ function ns.optionsInit()
 		return options.layout == "modern"
 	end)
 
+	-- The book's labels, like the spell icons', follow the orientation.
+	local bookSetting = addSetting("bookPosition", Settings.VarType.String, "Book position", ns.updateData)
+	local bookLabels = {
+		horizontal = { start = "Left", ["end"] = "Right" },
+		vertical = { start = "Top", ["end"] = "Bottom" },
+	}
+	local function bookOptions()
+		local labels = bookLabels[options.orientation] or bookLabels.horizontal
+		local container = Settings.CreateControlTextContainer()
+		container:Add("start", labels.start)
+		container:Add("end", labels["end"])
+		return container:GetData()
+	end
+	local bookPosition = Settings.CreateDropdown(category, bookSetting, bookOptions,
+		"Modern layout only. Which end of the rings the professions book sits at. The rings fold toward it.")
+	bookPosition:AddShownPredicate(function()
+		return options.layout == "modern"
+	end)
+
+	-- The arrow beside the book changes this too, through ns.settings,
+	-- so the page always matches.
+	local collapsed = addSetting("collapsed", Settings.VarType.Boolean, "Collapse the rings", ns.updateData)
+	local collapsedCheckbox = Settings.CreateCheckbox(category, collapsed,
+		"Modern layout only. Fold the rings into the professions book, as the arrow beside it does. Not in combat.")
+	collapsedCheckbox:AddShownPredicate(function()
+		return options.layout == "modern"
+	end)
+
 	-- The saved setting is shHidden, true while the window is hidden, so
 	-- the checkbox goes through a proxy that reads it the other way.
 	local shown = Settings.RegisterProxySetting(category, "SkillHelper_shown",
@@ -198,7 +226,7 @@ function ns.optionsInit()
 	-- this page and change these settings through it so the page always
 	-- matches.
 	ns.optionsCategory = category
-	ns.settings = { shown = shown }
+	ns.settings = { shown = shown, collapsed = collapsed }
 end
 
 function ns.option()

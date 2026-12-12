@@ -47,6 +47,12 @@ ns.defaults = {
 		-- ring (after) or the previous one (before). "after", "before",
 		-- "oppositeAfter" or "oppositeBefore". Legacy ignores it.
 		["spellPosition"] = "after",
+		-- Where Modern's professions book sits: "start" (left of a row,
+		-- top of a column) or "end" (right, or bottom).
+		["bookPosition"] = "start",
+		-- Whether Modern's rings are folded into the book, as Blizzard's
+		-- bag bar folds its bags into the backpack.
+		["collapsed"] = false,
 	},
 	-- Pinned tiers, keyed by profession ID (the skillLine of
 	-- GetProfessionInfo), each the skill line ID of the tier its bar
