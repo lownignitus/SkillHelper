@@ -56,7 +56,7 @@ local ICON_FLOOR = 0.5
 -- more of the circle.
 local BOOK_SIZE  = 50
 local BOOK_SHARE = 63 / 78
-local BOOK_ZOOM  = 0.12
+local BOOK_ZOOM  = 0.04
 local BOOK_ART   = "Interface\\Spellbook\\Spellbook-Icon"
 local BOOK_RING  = "communities-ring-gold"
 
