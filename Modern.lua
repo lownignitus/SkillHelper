@@ -57,7 +57,7 @@ local HIGHLIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 local ALERT_HEIGHT = 16
 local PIN_HEIGHT   = 15
 local BADGE_OFFSET = 10
-local BADGE_STROKE = 1.5
+local BADGE_STROKE = 1.1
 
 -- The eight directions the stroke's copies are moved in.
 local STROKE_DIRECTIONS = {
