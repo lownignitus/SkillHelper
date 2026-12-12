@@ -197,6 +197,11 @@ function ns.optionsInit()
 		Settings.CreateCheckbox(category, setting)
 	end
 
+	-- The badges' icons are built here, at login, from the atlas data.
+	addHeader(layout, "Badges")
+	addText(layout, ns.alertMarkup() .. "  The newest expansion's tier isn't trained yet.")
+	addText(layout, ns.pinMarkup() .. "  You pinned the tier shown. Right-click a bar or ring to change it.")
+
 	addHeader(layout, "Moving the window")
 	addText(layout, "Open Edit Mode (Esc, then Edit Mode) and drag the window.")
 	addText(layout, "It shows in Edit Mode even while hidden.")

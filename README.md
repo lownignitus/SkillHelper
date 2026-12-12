@@ -59,6 +59,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 - **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades the whole window down to the **Minimum alpha** slider's value. Modern fades the rings to that value and the icons only part of the way, never below half.
 - **Orientation**, **Spell icons**, **Book position**, **Collapse the rings** and **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
+- **Badges:** what the red "!" and the pin mean.
 
 Every change applies right away. The page's **Defaults** button puts every setting on it back to its default. **Reset position and tiers**, at the bottom of the page, centers the window and sets every bar back to Auto, after asking.
 
