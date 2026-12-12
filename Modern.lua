@@ -50,6 +50,14 @@ local ICON_FLOOR = 0.5
 -- for the spell icons.
 local HIGHLIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 
+-- The badges inside the icon, the training alert at its top left and
+-- the pin at its top right: their height, and how far their centers sit
+-- from the icon's center on each axis, which keeps them inside the
+-- round icon.
+local ALERT_HEIGHT = 12
+local PIN_HEIGHT   = 11
+local BADGE_OFFSET = 7
+
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
 local FILL_COLOR  = { 0, 0.7, 0, 1 }
@@ -108,6 +116,27 @@ local function makeRing()
 	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
 	ring.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
 
+	-- The badges, over the icon and fading with it, the same atlases as
+	-- Legacy's bar. The training alert shows when the newest tier isn't
+	-- trained: QuestNormal, the yellow "!" over quest givers, made gray
+	-- and tinted red. The pin shows while the tier is pinned:
+	-- friends-icon-pinned, from Blizzard's Recent Allies list. Each keeps
+	-- its atlas's shape.
+	local alert = top:CreateTexture(nil, "OVERLAY")
+	alert:SetAtlas("QuestNormal", true)
+	local w, h = alert:GetSize()
+	alert:SetSize(w * ALERT_HEIGHT / h, ALERT_HEIGHT)
+	alert:SetDesaturated(true)
+	alert:SetVertexColor(1, 0.3, 0.3)
+	alert:SetPoint("CENTER", top, "CENTER", -BADGE_OFFSET, BADGE_OFFSET)
+	ring.alert = alert
+	local pin = top:CreateTexture(nil, "OVERLAY")
+	pin:SetAtlas("friends-icon-pinned", true)
+	w, h = pin:GetSize()
+	pin:SetSize(w * PIN_HEIGHT / h, PIN_HEIGHT)
+	pin:SetPoint("CENTER", top, "CENTER", BADGE_OFFSET, BADGE_OFFSET)
+	ring.pin = pin
+
 	ring:SetScript("OnEnter", function(self)
 		ns.professionTooltip(self, self.info)
 		ns.mouseOverEnter()
@@ -161,6 +190,8 @@ end
 local function setRing(ring, info)
 	ring.info = info
 	ring.icon:SetTexture(info.ringIcon)
+	ring.alert:SetShown(info.newTierName ~= nil)
+	ring.pin:SetShown(info.pinned)
 	local share = 0
 	if info.max > 0 then
 		share = (info.rank + info.modifier) / info.max
