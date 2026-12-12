@@ -186,7 +186,8 @@ end
 -- Sets a ring to its profession: the icon, and the fill at the share of
 -- the tier's max. An untrained tier, with a max of 0, is empty. A full
 -- Cooldown would end and hide its swipe, so a full ring colors the track
--- instead.
+-- instead: blue at max, as Legacy's bar (its skill without bonuses at
+-- the max), and the fill's green when only a bonus fills it.
 local function setRing(ring, info)
 	ring.info = info
 	ring.icon:SetTexture(info.ringIcon)
@@ -198,7 +199,12 @@ local function setRing(ring, info)
 	end
 	if share >= 1 then
 		ring.fill:Clear()
-		ring.track:SetColorTexture(unpack(FILL_COLOR))
+		if info.rank >= info.max then
+			local colors = shSettings.colors
+			ring.track:SetColorTexture(colors.maxr, colors.maxg, colors.maxb, 1)
+		else
+			ring.track:SetColorTexture(unpack(FILL_COLOR))
+		end
 	else
 		ring.track:SetColorTexture(unpack(TRACK_COLOR))
 		CooldownFrame_SetDisplayAsPercentage(ring.fill, share)
