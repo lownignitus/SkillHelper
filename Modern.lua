@@ -50,13 +50,47 @@ local ICON_FLOOR = 0.5
 -- for the spell icons.
 local HIGHLIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 
--- The badges inside the icon, the training alert centered at its top
--- and the pin centered at its bottom: their height, and how far their
--- centers sit above or below the icon's center, which keeps them inside
--- the round icon.
-local ALERT_HEIGHT = 14
-local PIN_HEIGHT   = 13
-local BADGE_OFFSET = 8
+-- The badges on the icon, the training alert centered at its top and
+-- the pin centered at its bottom: their height, how far their centers
+-- sit above or below the icon's center (they may reach onto the ring),
+-- and the width of the black stroke around them.
+local ALERT_HEIGHT = 16
+local PIN_HEIGHT   = 15
+local BADGE_OFFSET = 10
+local BADGE_STROKE = 1.5
+
+-- The eight directions the stroke's copies are moved in.
+local STROKE_DIRECTIONS = {
+	{ -1, 1 }, { 0, 1 }, { 1, 1 },
+	{ -1, 0 },           { 1, 0 },
+	{ -1, -1 }, { 0, -1 }, { 1, -1 },
+}
+
+-- A badge: an atlas on its own frame over the icon, height pixels high
+-- in the atlas's shape, centered y above the icon's center. Its stroke
+-- is eight black copies of the atlas under it, each moved BADGE_STROKE
+-- in one direction, so only Blizzard's art is used. The frame shows and
+-- hides the badge and its stroke together, and fades with the icon.
+local function makeBadge(top, atlas, height, y)
+	local badge = CreateFrame("Frame", nil, top)
+	badge:SetAllPoints()
+	local tex = badge:CreateTexture(nil, "OVERLAY", nil, 1)
+	tex:SetAtlas(atlas, true)
+	local w, h = tex:GetSize()
+	w = w * height / h
+	tex:SetSize(w, height)
+	tex:SetPoint("CENTER", badge, "CENTER", 0, y)
+	for _, d in ipairs(STROKE_DIRECTIONS) do
+		local stroke = badge:CreateTexture(nil, "OVERLAY", nil, 0)
+		stroke:SetAtlas(atlas)
+		stroke:SetSize(w, height)
+		stroke:SetDesaturated(true)
+		stroke:SetVertexColor(0, 0, 0)
+		stroke:SetPoint("CENTER", badge, "CENTER", d[1] * BADGE_STROKE, y + d[2] * BADGE_STROKE)
+	end
+	badge.tex = tex
+	return badge
+end
 
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
@@ -116,26 +150,15 @@ local function makeRing()
 	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
 	ring.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
 
-	-- The badges, over the icon and fading with it, the same atlases as
-	-- Legacy's bar. The training alert shows when the newest tier isn't
-	-- trained: QuestNormal, the yellow "!" over quest givers, made gray
-	-- and tinted red. The pin shows while the tier is pinned:
-	-- friends-icon-pinned, from Blizzard's Recent Allies list. Each keeps
-	-- its atlas's shape.
-	local alert = top:CreateTexture(nil, "OVERLAY")
-	alert:SetAtlas("QuestNormal", true)
-	local w, h = alert:GetSize()
-	alert:SetSize(w * ALERT_HEIGHT / h, ALERT_HEIGHT)
-	alert:SetDesaturated(true)
-	alert:SetVertexColor(1, 0.3, 0.3)
-	alert:SetPoint("CENTER", top, "CENTER", 0, BADGE_OFFSET)
-	ring.alert = alert
-	local pin = top:CreateTexture(nil, "OVERLAY")
-	pin:SetAtlas("friends-icon-pinned", true)
-	w, h = pin:GetSize()
-	pin:SetSize(w * PIN_HEIGHT / h, PIN_HEIGHT)
-	pin:SetPoint("CENTER", top, "CENTER", 0, -BADGE_OFFSET)
-	ring.pin = pin
+	-- The badges, the same atlases as Legacy's bar. The training alert
+	-- shows when the newest tier isn't trained: QuestNormal, the yellow
+	-- "!" over quest givers, made gray and tinted red. The pin shows
+	-- while the tier is pinned: friends-icon-pinned, from Blizzard's
+	-- Recent Allies list.
+	ring.alert = makeBadge(top, "QuestNormal", ALERT_HEIGHT, BADGE_OFFSET)
+	ring.alert.tex:SetDesaturated(true)
+	ring.alert.tex:SetVertexColor(1, 0.3, 0.3)
+	ring.pin = makeBadge(top, "friends-icon-pinned", PIN_HEIGHT, -BADGE_OFFSET)
 
 	ring:SetScript("OnEnter", function(self)
 		ns.professionTooltip(self, self.info)
