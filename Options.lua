@@ -200,6 +200,7 @@ function ns.optionsInit()
 	-- The badges' icons are built here, at login, from the atlas data.
 	addHeader(layout, "Badges")
 	addText(layout, ns.alertMarkup() .. "  The newest expansion's tier isn't trained yet.")
+	addText(layout, ns.trainMarkup() .. "  A trainer has recipes for the tier shown at your skill. Opening a profession's window updates this.")
 	addText(layout, ns.pinMarkup() .. "  You pinned the tier shown. Right-click a bar or ring to change it.")
 
 	addHeader(layout, "Moving the window")

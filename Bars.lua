@@ -24,25 +24,30 @@ ns.activeLayout = nil
 -- built on first use, once the atlas data is surely loaded.
 local MARKUP_HEIGHT = 14
 local markups = {}
-local function getMarkup(atlas, r, g, b)
-	if not markups[atlas] then
+local function getMarkup(key, atlas, r, g, b)
+	if not markups[key] then
 		local info = C_Texture.GetAtlasInfo(atlas)
 		local width = math.floor(info.width * MARKUP_HEIGHT / info.height + 0.5)
 		if r then
-			markups[atlas] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT, 0, 0, r, g, b)
+			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT, 0, 0, r, g, b)
 		else
-			markups[atlas] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT)
+			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT)
 		end
 	end
-	return markups[atlas]
+	return markups[key]
 end
 
 function ns.alertMarkup()
-	return getMarkup("QuestNormal", 255, 77, 77)
+	return getMarkup("alert", "QuestNormal", 255, 77, 77)
+end
+
+-- The yellow "!", QuestNormal in its own color.
+function ns.trainMarkup()
+	return getMarkup("train", "QuestNormal")
 end
 
 function ns.pinMarkup()
-	return getMarkup("friends-icon-pinned")
+	return getMarkup("pin", "friends-icon-pinned")
 end
 
 -- Shows a layout's alert badge for a profession: red when the newest
@@ -64,8 +69,9 @@ end
 
 -- Shows a profession's tooltip on owner: the profession, the tier shown
 -- with its level, after the pin when it is pinned, whether it is pinned
--- or Auto, and a red line after the "!" when the newest tier isn't
--- trained. info is the profession's entry from ns.updateData.
+-- or Auto, a red line after the "!" when the newest tier isn't trained,
+-- and a yellow one after the yellow "!" when there is a recipe to train.
+-- info is the profession's entry from ns.updateData.
 function ns.professionTooltip(owner, info)
 	GameTooltip:SetOwner(owner, "ANCHOR_TOP")
 	GameTooltip:ClearLines()
@@ -83,6 +89,9 @@ function ns.professionTooltip(owner, info)
 	end
 	if info.newTierName then
 		GameTooltip:AddLine(ns.alertMarkup() .. " " .. info.newTierName .. " is not trained", 1, 0.3, 0.3)
+	end
+	if info.canTrain then
+		GameTooltip:AddLine(ns.trainMarkup() .. " Recipes to train for " .. info.tierName, 1, 0.82, 0)
 	end
 	GameTooltip:Show()
 end
