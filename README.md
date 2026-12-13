@@ -1,6 +1,6 @@
 # Skill Helper
 
-A World of Warcraft addon that tracks your professions in one small window. Each profession gets a skill bar showing your rank, and buttons that open the profession or cast its extra spell, so you don't need them on your action bars.
+A World of Warcraft addon that tracks your professions in one small window. Each profession gets a skill bar, or a ring in the Modern layout, showing your rank, and buttons that open the profession or cast its extra spell, so you don't need them on your action bars.
 
 Built for Midnight (retail, interface 12.1.7).
 
@@ -10,18 +10,23 @@ This update comes with no promise of more. LownIgnitus is retired from WoW, and 
 
 ## What it shows
 
-One bar for each profession you have: both primary professions, Archaeology, Fishing and Cooking. Each bar reads `Name: rank+bonus/max`.
+One bar or ring for each profession you have: both primary professions, Archaeology, Fishing and Cooking. A Legacy bar reads `Name: rank+bonus/max`; a Modern ring fills with your skill.
 
 Every profession except Archaeology has a separate skill for each expansion, such as Dragon Isles Alchemy or Classic Alchemy. These are its tiers. A bar shows the highest tier you have learned, unless you pin another.
 
-| On the bar | Meaning |
+| On a bar or ring | Meaning |
 |---|---|
 | Green | Normal progress. |
-| Blue | Your rank has reached the tier's maximum. |
-| Red **!** at the left | The newest expansion's tier isn't trained yet. It stays until you train it, whichever tier the bar shows. |
-| Pin at the right | You pinned this bar to a tier. |
+| Light blue | Your rank has reached the tier's maximum. |
+| Red **!** | The newest expansion's tier isn't trained yet. It stays until you train it, whichever tier the bar shows. |
+| Yellow **!** | A trainer has recipes for the tier shown that your skill allows. Skill Helper learns them when you open a profession's window, so open each profession once per character. English clients only. The red **!** shows instead while the newest tier is untrained. |
+| Pin | You pinned this bar to a tier. |
 
-Hover over a bar to see its tier, your level in it, whether it is pinned, and which tier is untrained.
+On a Legacy bar the **!** is at the left and the pin at the right; on a Modern ring the **!** is at the top and the pin at the bottom.
+
+With the game's Colorblind Mode on (Options, Accessibility, Colors), the colors switch to the Okabe-Ito set: sky blue for progress, purple at max, and a vermillion **!**.
+
+Hover over a bar or ring to see its tier, your level in it, whether it is pinned, and the badges' meaning beside their icons.
 
 ### Choosing a tier
 
@@ -43,9 +48,11 @@ Pick the layout in the options page. It switches right away.
 
 - **Legacy** (the default): a title bar with buttons to open your professions book and the options page. Characters that used the old compact layout before 7.0 now use Legacy.
 - **Reverse** (Legacy only): puts the buttons on the left of the bars instead of the right. It applies right away.
-- **Modern** (in progress): a row of round profession icons with no window around them. Each icon sits in a ring that fills with your skill in the bar's tier. Click an icon to open or close the profession, right-click it for the tier menu, and hover it for the levels; the tooltip shows the badges' icons beside what they mean. A profession with an extra spell, such as Cooking Fire, Disenchant, Survey or Fishing, has a small icon that casts it, tucked between its ring and the next: above the row, or right of the column. Herbalism, Mining, Skinning and Fishing show their journal on the ring, which opens it, and their gathering or fishing spell on the small icon. A red "!" at the top of the icon means the newest tier isn't trained; a yellow one, that a trainer has recipes for the tier shown at your skill (Skill Helper learns this each time you open a profession's window, English clients only); and a pin at its bottom means you pinned the tier. A ring at max turns blue.
-
-Both layouts color the skill green, and blue at max. With the game's Colorblind Mode on (Options, Accessibility, Colors), they switch to the Okabe-Ito colors: sky blue, purple at max, and a vermillion "!". Open the options from the addon list beside the minimap or with `/shelper options`.
+- **Modern:** a row of round profession icons with no window around them. Open the options from the addon list beside the minimap or with `/shelper options`.
+  - Each icon sits in a ring that fills with your skill in its tier, and carries the badges above.
+  - Click an icon to open or close the profession, right-click it for the tier menu, and hover it for the levels.
+  - A profession with an extra spell, such as Cooking Fire, Disenchant, Survey or Fishing, has a small icon that casts it, tucked between its ring and the next.
+  - Herbalism, Mining, Skinning and Fishing show their journal on the ring, which opens it, and their gathering or fishing spell on the small icon.
 - **Orientation** (Modern only): a row of icons (Horizontal, the default) or a column (Vertical). It applies right away.
 - **Professions book** (Modern only): a book in a golden ring at one end of the rings. Left-click it to open your professions book, right-click it for the options. The arrow beside it folds the rings into the book, as Blizzard's bag bar folds the bags into the backpack; click it again to bring them back. Not in combat. **Book position** puts the book at the left or right of a row, the top or bottom of a column, and **Collapse the rings** does what the arrow does.
 - **Spell icons** (Modern only): where the small spell icons sit. A row puts them above or below, shifted right or left; a column puts them right or left, shifted down or up. The default is above and right in a row, right and down in a column.
@@ -91,17 +98,17 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | File | Holds |
 |---|---|
 | `Data.lua` | Profession data, second-button spells, Cooking and Fishing tier IDs, and backdrop styles |
-| `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows |
+| `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows; saves the trainer recipes behind the yellow **!** |
 | `Settings.lua` | Saved settings defaults, slash commands and the toggles behind them |
 | `Options.lua`, `Options.xml` | The options page and the addon list entry |
-| `Bars.lua` | Reads the professions shown and hands them to the layout; the tooltip, tier menu and profession opening every layout shares |
+| `Bars.lua` | Reads the professions shown and hands them to the layout; the color palette, badges, tooltip, tier menu and profession opening every layout shares |
 | `Legacy.lua` | The Legacy layout: a skill bar per profession, with its buttons |
-| `Modern.lua` | The Modern layout: a row of round profession icons in progress rings |
+| `Modern.lua` | The Modern layout: round profession icons in progress rings, with their spell icons, badges, and the professions book that folds them away |
 | `Display.lua` | The main window, its layout, mouseover, and pet battle hiding |
-| `Core.lua` | Events and startup |
+| `Core.lua` | Events (skills, recipes, the colorblind setting) and startup |
 
 The bars carry secure action buttons, which the game won't let addons create or change in combat. Updates during combat wait until it ends.
 
-Tier levels come from `C_SkillInfo`, which is ready at login; `C_TradeSkillUI` reads every tier as 0/0 until a profession window has opened. The game's list of tiers leaves out Cooking and Fishing, so their tier IDs are kept in `Data.lua`: add each new expansion's tier ID at the top of both lists.
+Tier levels come from `C_SkillInfo`, which is ready at login; `C_TradeSkillUI` reads every tier as 0/0 until a profession window has opened. Its recipe list is also only ready then, which is why the trainer recipes are saved per character, and matched on the English source text ("Profession Trainer"). The game's list of tiers leaves out Cooking and Fishing, so their tier IDs are kept in `Data.lua`: add each new expansion's tier ID at the top of both lists.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `release.sh` cuts a release from `master`: it sets the version and date in `SkillHelper.toc`, regenerates `CHANGELOG.md` with [git-cliff](https://git-cliff.org/), then tags and pushes. Run `./release.sh` to let git-cliff pick the next version from the commits, or `./release.sh 6.0.0` to set it.
