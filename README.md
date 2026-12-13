@@ -19,7 +19,7 @@ Every profession except Archaeology has a separate skill for each expansion, suc
 | Green | Normal progress. |
 | Light blue | Your rank has reached the tier's maximum. |
 | Red **!** | The newest expansion's tier isn't trained yet. It stays until you train it, whichever tier the bar shows. |
-| Yellow **!** | A trainer has recipes for the tier shown that your skill allows. Skill Helper learns them when you open a profession's window, so open each profession once per character. English clients only. The red **!** shows instead while the newest tier is untrained. |
+| Yellow **!** | A trainer has recipes for the tier shown that your skill allows. Skill Helper learns them when you open a profession's window, so open each profession once per character. English clients only. While the newest tier is untrained, the bar shows the red **!** and the tooltip shows both. |
 | Pin | You pinned this bar to a tier. |
 
 On a Legacy bar the **!** is at the left and the pin at the right; on a Modern ring the **!** is at the top and the pin at the bottom.
@@ -34,7 +34,7 @@ Right-click a bar to choose the tier it shows. The menu lists **Auto** first, th
 
 - **Auto** shows the highest tier you have learned, and moves up when you learn a newer one.
 - **Pick a tier** to pin the bar to it, trained or not, for example to level an older expansion's tier. Your choice is saved per character.
-- **Waypoint to the trainer**, last in the menu, sets the map's pin and the game's arrow on the trainer for the tier the bar shows, and names the trainer in chat. The pin clears when you arrive.
+- **Waypoint to the trainer**, last in the menu, sets the map's pin and the game's arrow on the nearest trainer for the tier the bar shows, and names the trainer in chat. The pin clears when you arrive.
 
 Beside each bar:
 
@@ -47,7 +47,7 @@ The window hides itself during pet battles and comes back when the battle ends.
 
 Skill Helper ships with trainer locations for most tiers. Classic and Cataclysm point to Stormwind or Orgrimmar, by your faction; Battle for Azeroth to Boralus or Dazar'alor; in Shattrath, to your Aldor or Scryer side.
 
-Opening a profession trainer's window teaches Skill Helper where that trainer is, when it isn't already listed there, and says so in chat. Learned trainers are shared by every character on your account, and waypoints go to them first. **Forget learned trainers** on the options page clears them.
+Opening a profession trainer's window teaches Skill Helper where that trainer is, when it isn't already listed there, and says so in chat. Learned trainers are shared by every character on your account. Waypoints go to the nearest trainer on your continent, learned or listed alike. **Forget learned trainers** on the options page clears them.
 
 Gaps: Pandaria, Draenor and Legion have few trainers listed, so most of their tiers have no waypoint until you learn one. Some locations come from guides and are approximate. A trainer with nothing left to teach you isn't learned, since its window lists no recipes.
 
