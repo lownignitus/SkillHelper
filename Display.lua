@@ -4,36 +4,55 @@
 
 local addonName, ns = ...
 
+-- Places the window at its saved position.
+function ns.applyPosition()
+	local pos = shSettings.position
+	ns.frame:ClearAllPoints()
+	ns.frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.x, pos.y)
+end
+
+-- Saves where the window is now. After a drag the frame has one point,
+-- relative to UIParent.
+function ns.savePosition()
+	local point, _, relativePoint, x, y = ns.frame:GetPoint()
+	local pos = shSettings.position
+	pos.point, pos.relativePoint, pos.x, pos.y = point, relativePoint, x, y
+end
+
+-- The title bar buttons share one size, which fits above the first bar.
+local titleButtonSize = 16
+-- Where the button starts in the old micro button art, from its top.
+local microTop = 24 / 64
+
 function ns.mainFrame()
 	-- ns.frame Core UI
-	-- Keep this frame's global name. The client saves the position of a
-	-- moved frame by name, which is how the window keeps its place.
-	ns.frame = CreateFrame("Frame", "shFrame", UIParent, "BackdropTemplate")
-	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
+	-- The position is kept in shSettings.position, so the client's own
+	-- layout cache must not move the window too.
+	ns.frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	ns.frame:SetDontSavePosition(true)
+	ns.applyPosition()
 	ns.frame:SetFrameStrata("BACKGROUND")
 	ns.frame:SetBackdrop(ns.frameBG)
-	if shSettings.options.shNewLayout == true then
-		ns.frame:SetSize(208, 36)
-	else
-		ns.frame:SetSize(170, 28)
-	end
+	ns.frame:SetSize(208, 36)
 
 	--Mouse Enabling, Movement constraints, and Movment functions
+	-- The window moves only in Edit Mode (see ns.editModeInit). The mouse
+	-- stays enabled for the mouseover fade.
 	ns.frame:SetMovable(true)
 	ns.frame:SetClampedToScreen(true)
 	ns.frame:EnableMouse(true)
-	ns.frame:RegisterForDrag("LeftButton")
-	ns.frame:SetScript("OnDragStart", ns.frame.StartMoving)
-	ns.frame:SetScript("OnDragStop", ns.frame.StopMovingOrSizing)
 
 	-- Mouse Over Functionality
 	ns.frame:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 	ns.frame:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-	-- ns.frame New layout UI
-	if shSettings.options.shNewLayout == true then
+	-- Title bar, Legacy only. Its parts sit on one frame, so the layout
+	-- can hide them together.
+	ns.titleBar = CreateFrame("Frame", nil, ns.frame)
+	ns.titleBar:SetAllPoints()
+	do
 		-- Title
-		ns.frame.title = ns.frame:CreateFontString(nil, "BACKGROUND")
+		ns.frame.title = ns.titleBar:CreateFontString(nil, "BACKGROUND")
 		ns.frame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
 		ns.frame.title:SetSize(125, 16)
 		ns.frame.title:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10, -3)		
@@ -41,50 +60,13 @@ function ns.mainFrame()
 		ns.frame.title:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 		ns.frame.title:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-		-- Buttons (Options|Profs|Links|Lock|Close)
-		-- Close Button
-		local shFrameCloseButton = CreateFrame("Button", nil, ns.frame, "UIPanelCloseButton")
-		shFrameCloseButton:SetFrameStrata("LOW")
-		shFrameCloseButton:SetSize(18, 18)
-		shFrameCloseButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -2, -2)
-
-		shFrameCloseButton:SetScript("OnClick", function(self) ns.toggle(); end)
-		shFrameCloseButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT"); 
-												GameTooltip:ClearLines(); 
-												GameTooltip:AddLine("Close");
-												GameTooltip:AddLine("Click to Hide Skill Helper.");
-												GameTooltip:Show();
-												ns.mouseOverEnter(); end)
-		shFrameCloseButton:SetScript("OnLeave", function(self) GameTooltip:Hide();
-												ns.mouseOverLeave(); end)
-
-		-- Lock Button
-		local shFrameLockButton = CreateFrame("CheckButton", nil, ns.frame)
-		ns.lockButton = shFrameLockButton
-		shFrameLockButton:SetFrameStrata("LOW")
-		shFrameLockButton:SetSize(18, 18)
-		shFrameLockButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, -3)
-
-		shFrameLockButton:SetScript("OnClick", function(self) ns.locker(); end)
-		shFrameLockButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
-												GameTooltip:ClearLines();
-												GameTooltip:AddLine("Lock");
-												GameTooltip:AddLine("Click to lock Skill Helper.");
-												GameTooltip:Show();
-												ns.mouseOverEnter(); end)
-		shFrameLockButton:SetScript("OnLeave", function(self) GameTooltip:Hide();
-												ns.mouseOverLeave(); end)
-
-		shFrameLockButton:SetNormalTexture("Interface\\Buttons\\LockButton-Locked-Up")
-		shFrameLockButton:SetPushedTexture("Interface\\Buttons\\LockButton-Unlocked-Down")
-		shFrameLockButton:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-		shFrameLockButton:SetCheckedTexture("Interface\\Buttons\\LockButton-Unlocked-Up")
-
+		-- Buttons (Options|Profs). The addon list entry and /shelper toggle
+		-- show and hide the window.
 		-- Prof Open Button
-		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
+		local shFrameProfsButton = CreateFrame("Button", nil, ns.titleBar)
 		shFrameProfsButton:SetFrameStrata("LOW")
-		shFrameProfsButton:SetSize(18, 19)
-		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -26, 1) -- -42, 1
+		shFrameProfsButton:SetSize(titleButtonSize, titleButtonSize)
+		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -4, -2)
 
 		shFrameProfsButton:SetScript("OnClick", function(self) ToggleProfessionsBook(); end)
 		shFrameProfsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -99,12 +81,17 @@ function ns.mainFrame()
 		shFrameProfsButton:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Up")
 		shFrameProfsButton:SetPushedTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Down")
 		shFrameProfsButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+		-- The old micro button art is a 32 by 64 texture with empty space
+		-- above the button, so show only the button, as the options icon
+		-- fills its square.
+		shFrameProfsButton:GetNormalTexture():SetTexCoord(0, 1, microTop, 1)
+		shFrameProfsButton:GetPushedTexture():SetTexCoord(0, 1, microTop, 1)
 
 		-- Options Open Button
-		local shFrameOptionsButton = CreateFrame("Button", nil, ns.frame)
+		local shFrameOptionsButton = CreateFrame("Button", nil, ns.titleBar)
 		shFrameOptionsButton:SetFrameStrata("LOW")
-		shFrameOptionsButton:SetSize(12, 12)
-		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -42, -6) -- -59, -6
+		shFrameOptionsButton:SetSize(titleButtonSize, titleButtonSize)
+		shFrameOptionsButton:SetPoint("RIGHT", shFrameProfsButton, "LEFT", -2, 0)
 
 		shFrameOptionsButton:SetScript("OnClick", function(self) ns.option(); end)
 		shFrameOptionsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -123,98 +110,156 @@ function ns.mainFrame()
 	-- ns.barFrame
 	ns.barFrame = CreateFrame("Frame", nil, ns.frame)
 	ns.barFrame:SetSize(200, 26)
-	if shSettings.options.shNewLayout == true then
-		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
-	else
-		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 3, -3)
-	end
-	
+	ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
+
+	ns.editModeInit()
+
 	-- Display Main frame
 	ns.frame:Show()
 end
-function ns.initialize()
+-- Shows or hides the window as shSettings.options.shHidden says.
+function ns.applyShown()
+	ns.frame:SetShown(not shSettings.options.shHidden)
+end
+
+function ns.applyScale()
 	ns.frame:SetScale(shSettings.options.shscale)
+end
 
-	if shSettings.options.shLock == true then
-		ns.frame:EnableMouse(true)
-		if shSettings.options.shNewLayout == true then
-			ns.lockButton:SetChecked(true)
-		end
-	else
-		ns.frame:EnableMouse(false)
-		if shSettings.options.shNewLayout == true then
-			ns.lockButton:SetChecked(false)
-		end
-	end
-			
-	if shSettings.options.shHidden == false then
-		ns.frame:Show()
-	else
-		ns.frame:Hide()
-	end			
-	
-	if shSettings.options.shMouseOver == true then
-		ns.optionChecks.shMouseOverOpt:SetChecked(true)
-		ns.frame:SetAlpha(shSettings.options.shalpha)
-	else
-		ns.optionChecks.shMouseOverOpt:SetChecked(false)
-	end
+-- How long the mouseover fade takes, in seconds: quick to show, slower
+-- to fade away.
+local FADE_IN, FADE_OUT = 0.15, 0.4
 
-	if shSettings.options.shPrim1 == true then
-		ns.optionChecks.shPrim1Opt:SetChecked(false)
-	else
-		ns.optionChecks.shPrim1Opt:SetChecked(true)
-	end
+-- How far the window has faded, from 0 (shown) to 1 (faded). Each
+-- layout turns it into alphas for its own parts, with setFade.
+local fadeAmount = 0
 
-	if shSettings.options.shPrim2 == true then
-		ns.optionChecks.shPrim2Opt:SetChecked(false)
-	else
-		ns.optionChecks.shPrim2Opt:SetChecked(true)
+-- Fades the layout drawn to the current amount. Before the first draw
+-- there is none; the first draw calls this again.
+function ns.applyFade()
+	if ns.activeLayout then
+		ns.activeLayout.setFade(fadeAmount)
 	end
+end
 
-	if shSettings.options.shArch == true then
-		ns.optionChecks.shArchOpt:SetChecked(false)
-	else
-		ns.optionChecks.shArchOpt:SetChecked(true)
+local function setFade(amount)
+	fadeAmount = amount
+	ns.applyFade()
+end
+
+-- Eases the fade amount to a target over a duration, one step each
+-- frame. Its own frame, not Blizzard's UIFrameFade, which also shows the
+-- frame it fades (FrameUtil.lua:337), and the window can't be shown in
+-- combat; alpha can change at any time.
+local fader = CreateFrame("Frame")
+fader:Hide()
+fader:SetScript("OnUpdate", function(self, elapsed)
+	self.time = self.time + elapsed
+	local t = math.min(self.time / self.duration, 1)
+	setFade(self.from + (self.to - self.from) * t)
+	if t >= 1 then
+		self:Hide()
 	end
+end)
 
-	if shSettings.options.shFish == true then
-		ns.optionChecks.shFishOpt:SetChecked(false)
-	else
-		ns.optionChecks.shFishOpt:SetChecked(true)
-	end
+local function fadeTo(amount, duration)
+	fader.from, fader.to = fadeAmount, amount
+	fader.time, fader.duration = 0, duration
+	fader:Show()
+end
 
-	if shSettings.options.shCook == true then
-		ns.optionChecks.shCookOpt:SetChecked(false)
-	else
-		ns.optionChecks.shCookOpt:SetChecked(true)
-	end
+-- Fades the window while mouseover is on, or shows it fully. The mouse
+-- is away whenever this runs from the options page. A change of setting
+-- applies at once and stops any fade.
+function ns.applyAlpha()
+	fader:Hide()
+	setFade(shSettings.options.shMouseOver and 1 or 0)
+end
 
-	if shSettings.options.shRev == false then
-		ns.optionChecks.shRevOpt:SetChecked(false)
-	else
-		ns.optionChecks.shRevOpt:SetChecked(true)
-	end
-
-	if shSettings.options.shNewLayout == true then
-		ns.optionChecks.shLayoutOpt:SetChecked(true)
-	else
-		ns.optionChecks.shLayoutOpt:SetChecked(false)
-	end
-
+function ns.initialize()
+	ns.applyScale()
+	ns.applyShown()
+	ns.applyAlpha()
 	ns.updateData()
 end
 
 function ns.mouseOverEnter()
 	if shSettings.options.shMouseOver == true then
-		ns.frame:SetAlpha(1);
+		fadeTo(0, FADE_IN)
 	end
 end
 
+-- Moving from the window onto one of its buttons or rings leaves one
+-- frame for another, so fade only once the mouse is off the whole window.
 function ns.mouseOverLeave()
-	if shSettings.options.shMouseOver == true then
-		ns.frame:SetAlpha(shSettings.options.shalpha);
+	if shSettings.options.shMouseOver == true and not ns.frame:IsMouseOver() then
+		fadeTo(1, FADE_OUT)
 	end
+end
+
+-- Edit Mode
+-- While the player has Blizzard's Edit Mode open, the window gets the
+-- same highlight as Blizzard's frames and can be dragged; it can't be
+-- moved anywhere else. It is our own overlay, not Blizzard's selection template: that
+-- template's OnMouseDown selects its parent in EditModeManagerFrame,
+-- which would put our frame into Edit Mode's own state.
+
+-- Blizzard's selection border, copied from EditModeSystemSelectionLayout,
+-- which is local to EditModeSystemTemplates.lua.
+local editModeLayout = {
+	["TopRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = 8 },
+	["TopLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = 8 },
+	["BottomLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = -8 },
+	["BottomRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = -8 },
+	["TopEdge"] = { atlas = "_%s-NineSlice-EdgeTop" },
+	["BottomEdge"] = { atlas = "_%s-NineSlice-EdgeBottom" },
+	["LeftEdge"] = { atlas = "!%s-NineSlice-EdgeLeft" },
+	["RightEdge"] = { atlas = "!%s-NineSlice-EdgeRight" },
+	["Center"] = { atlas = "%s-NineSlice-Center", x = -8, y = 8, x1 = 8, y1 = -8 },
+}
+
+function ns.editModeInit()
+	local overlay = CreateFrame("Frame", nil, ns.frame, "NineSliceCodeTemplate")
+	overlay:SetAllPoints(ns.frame)
+	overlay:SetFrameStrata("MEDIUM")
+	overlay:SetFrameLevel(1000)
+	-- Stay fully visible when mouseover fades the window.
+	overlay:SetIgnoreParentAlpha(true)
+	NineSliceUtil.ApplyLayout(overlay, editModeLayout, "editmode-actionbar-highlight")
+	overlay:Hide()
+
+	local label = overlay:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	label:SetPoint("CENTER")
+	label:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title"))
+
+	overlay:EnableMouse(true)
+	overlay:RegisterForDrag("LeftButton")
+	-- The window holds secure buttons, so it can't move in combat.
+	overlay:SetScript("OnDragStart", function()
+		if not InCombatLockdown() then
+			ns.frame:StartMoving()
+		end
+	end)
+	overlay:SetScript("OnDragStop", function()
+		ns.frame:StopMovingOrSizing()
+		ns.savePosition()
+	end)
+
+	EventRegistry:RegisterCallback("EditMode.Enter", function()
+		-- A hidden window shows so it can be placed.
+		if not InCombatLockdown() then
+			ns.frame:Show()
+		end
+		overlay:Show()
+	end, ns)
+	EventRegistry:RegisterCallback("EditMode.Exit", function()
+		overlay:Hide()
+		-- Hide a hidden window again. In combat it can't be hidden, so it
+		-- stays shown until the player toggles it.
+		if shSettings.options.shHidden and not InCombatLockdown() then
+			ns.frame:Hide()
+		end
+	end, ns)
 end
 
 -- ns.frame Hide on Pet Battle

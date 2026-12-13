@@ -13,22 +13,12 @@ function ns.print(msg)
 	print("|cff71C671Skill Helper:|r " .. msg)
 end
 
--- Default saved settings. File scope so ns.reset can rebuild from them.
+-- Default saved settings. File scope so ns.reset and the options page
+-- can read them.
 ns.defaults = {
-	["colors"] = {
-		["full"] = 1,
-		["half"] = 0.5,
-		["maxr"] = 62/255,
-		["maxg"] = 105/255,
-		["maxb"] = 1,
-		["baser"] = 0,
-		["baseg"] = 0.7,
-		["baseb"] = 0,
-	},
 	["options"] = {
 		["shscale"] = 1,
 		["shalpha"] = 0,
-		["shLock"] = true,
 		["shMouseOver"] = false,
 		["shHidden"] = false,
 		["shPrim1"] = true,
@@ -37,13 +27,40 @@ ns.defaults = {
 		["shFish"] = true,
 		["shCook"] = true,
 		["shRev"] = false,
-		["shNewLayout"] = true,
+		-- The window's layout, "legacy" or "modern".
+		["layout"] = "legacy",
+		-- Modern's direction, "horizontal" (a row) or "vertical" (a
+		-- column). Legacy ignores it.
+		["orientation"] = "horizontal",
+		-- Where Modern's spell icons sit: on the first side (above a row,
+		-- right of a column) or the opposite one, shifted toward the next
+		-- ring (after) or the previous one (before). "after", "before",
+		-- "oppositeAfter" or "oppositeBefore". Legacy ignores it.
+		["spellPosition"] = "after",
+		-- Where Modern's professions book sits: "start" (left of a row,
+		-- top of a column) or "end" (right, or bottom).
+		["bookPosition"] = "start",
+		-- Whether Modern's rings are folded into the book, as Blizzard's
+		-- bag bar folds its bags into the backpack.
+		["collapsed"] = false,
 	},
 	-- Pinned tiers, keyed by profession ID (the skillLine of
 	-- GetProfessionInfo), each the skill line ID of the tier its bar
 	-- shows. A profession with no entry shows Auto, the highest tier
 	-- learned.
 	["tiers"] = {},
+	-- Trainer recipes not yet learned, saved per tier when a profession
+	-- window opens: keyed by the tier's skill line ID, each a table of
+	-- recipe ID to the skill its trainer needs. Kept until learned.
+	["trainable"] = {},
+	-- The window's position: its point, the point of UIParent it is
+	-- anchored to, and the offset between them.
+	["position"] = {
+		["point"] = "CENTER",
+		["relativePoint"] = "CENTER",
+		["x"] = 0,
+		["y"] = 0,
+	},
 }
 
 -- Copy every key of src into dst where dst lacks it or holds another
@@ -80,10 +97,6 @@ end
 function SlashCmdList.SKILLHELPER(msg, Editbox)
 	if msg == "toggle" then
 		ns.toggle()
-	elseif msg == "lock" then
-		ns.locker()
-	elseif msg == "layout" then
-		ns.layoutToggle()
 	elseif msg == "options" then
 		ns.option()
 	elseif msg == "info" then
@@ -95,85 +108,40 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 	else
 		ns.print("Type /shelper followed by:")
 		print("  |cffffd100toggle|r: show or hide the window")
-		print("  |cffffd100lock|r: lock or unlock the window's position")
-		print("  |cffffd100layout|r: switch between the new and old layouts")
 		print("  |cffffd100options|r: open the options page")
 		print("  |cffffd100info|r: show the version and authors")
 	end
 end
 
+-- Shows or hides the window through its setting on the options page, so
+-- the page's checkbox always matches.
 function ns.toggle()
-	-- true for it is hidden and false for it isn't hidden
-	if shSettings.options.shHidden == false then
-		ns.frame:Hide()
-		ns.print("Window |cffff0000hidden|r!")
-		shSettings.options.shHidden = true
-	elseif shSettings.options.shHidden == true then
-		ns.frame:Show()
-		ns.print("Window |cff00ff00visible|r!")
-		shSettings.options.shHidden = false
-	end
-end
-
--- Shows or hides one profession bar. key is the bar's setting in
--- shSettings.options, true while the bar is shown. Its options checkbox,
--- ns.optionChecks[key .. "Opt"], reads "Hide", so it is checked while
--- the bar is hidden.
-function ns.toggleBar(key, label)
-	local shown = not shSettings.options[key]
-	shSettings.options[key] = shown
+	local shown = not ns.settings.shown:GetValue()
+	ns.settings.shown:SetValue(shown)
 	if shown then
-		ns.print(label .. " bar |cff00ff00visible|r!")
+		ns.print("Window |cff00ff00visible|r!")
 	else
-		ns.print(label .. " bar |cffff0000hidden|r!")
-	end
-	ns.optionChecks[key .. "Opt"]:SetChecked(not shown)
-	ns.updateData()
-end
-
-function ns.revToggle()
-	if shSettings.options.shRev == true then
-		shSettings.options.shRev = false
-		ns.print("Bars aligned left.")
-		ns.updateData();
-	else
-		shSettings.options.shRev = true
-		ns.print("Bars aligned right.")
-		ns.updateData();
+		ns.print("Window |cffff0000hidden|r!")
 	end
 end
 
-function ns.layoutToggle()
-	if shSettings.options.shNewLayout == true then
-		shSettings.options.shNewLayout = false
-		ns.print("Old layout set. Reload your UI to apply it.")
-	else
-		shSettings.options.shNewLayout = true
-		ns.print("New layout set. Reload your UI to apply it.")
-	end
-end
-
-function ns.locker()
-	-- Remember shLock is backwards. true for unlocked and false for locked
-	-- The lock button exists only in the new layout, so check for it.
-	if shSettings.options.shLock == true then
-		shSettings.options.shLock = false
-		if ns.lockButton then ns.lockButton:SetChecked(false) end
-		ns.frame:EnableMouse(false)
-		ns.print("Window |cffff0000locked|r!")
-	elseif shSettings.options.shLock == false then
-		shSettings.options.shLock = true
-		if ns.lockButton then ns.lockButton:SetChecked(true) end
-		ns.frame:EnableMouse(true)
-		ns.print("Window |cff00ff00unlocked|r!")
-	end
-end
-
+-- Centers the window and sets every bar back to Auto. The options page's
+-- Defaults button covers the other settings. Both tables are changed in
+-- place: the page's settings are bound to shSettings.options, so
+-- shSettings itself must never be replaced. The window holds secure
+-- buttons, so it can't move in combat.
 function ns.reset()
-	shSettings = ns.svCheck(ns.defaults, nil)
-	ns.frame:ClearAllPoints()
-	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-	ns.print("Settings reset. Reload your UI to apply every setting.")
+	if InCombatLockdown() then
+		ns.print("Can't reset in combat.")
+		return
+	end
+	for k, v in pairs(ns.defaults.position) do
+		shSettings.position[k] = v
+	end
+	wipe(shSettings.tiers)
+	ns.applyPosition()
+	ns.updateData()
+	ns.print("Window position and tier choices reset.")
 end
 
 function ns.info()

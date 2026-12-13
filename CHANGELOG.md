@@ -1,5 +1,94 @@
 # Skill Helper Changelog
 
+## [7.0.1] - December 13, 2026
+
+### Bug Fixes
+
+- Shorten the profession checkbox labels ([5069626](https://github.com/lownignitus/SkillHelper/commit/5069626ffd29450a4b6e98615191823ec21e99bf))
+- Say the waypoint goes to the nearest trainer ([7528a41](https://github.com/lownignitus/SkillHelper/commit/7528a41501e8607ac3fbbe1278ec5d0b0df1d4c4))
+- Fit the trainer text on the page ([35e0bbf](https://github.com/lownignitus/SkillHelper/commit/35e0bbfb4af5816ce7566260584ab106af6ef8cc))
+- Waypoint to the nearest trainer ([06366a1](https://github.com/lownignitus/SkillHelper/commit/06366a1974342880c86531404eca441f54ade537))
+- Show both badge lines in the tooltip ([09eec90](https://github.com/lownignitus/SkillHelper/commit/09eec90cf8363a175edac8aa28ddf19ad9d6b775))
+
+### Documentation
+
+- Match the options page labels ([a66284c](https://github.com/lownignitus/SkillHelper/commit/a66284ca7ea5996d1b299bdd4707453482ec12a7))
+- Describe the nearest trainer and both badge lines ([da8566e](https://github.com/lownignitus/SkillHelper/commit/da8566e50ff3f8d3eac78ab19def891122b151c5))
+
+## [7.0.0] - December 13, 2026
+
+### Bug Fixes
+
+- Read the waypoint position the game returns ([3c3a61b](https://github.com/lownignitus/SkillHelper/commit/3c3a61bc47e87c9224f249c7be2a53199b37be77))
+- Clear the trainer waypoint when the game reports it ([38dab0f](https://github.com/lownignitus/SkillHelper/commit/38dab0f27baeab5f6826c6b517fe26111bb3c08a))
+- Learn trainers once their recipes load ([f455be1](https://github.com/lownignitus/SkillHelper/commit/f455be1db9fd7b6bae834fddcfae431ef236f320))
+- Fit the modern book art inside its ring ([93e5bf0](https://github.com/lownignitus/SkillHelper/commit/93e5bf050969f85086431f654ae186132e70304f))
+- Ring the modern book in gold and enlarge it ([345f2cf](https://github.com/lownignitus/SkillHelper/commit/345f2cfde569ae0ee279bd181909c3a977f7e462))
+- Lighten the modern badges' stroke ([b7f4a9e](https://github.com/lownignitus/SkillHelper/commit/b7f4a9e718d5bd4379a705f8732f7d02916d10eb))
+- Show the journal icon on the modern gathering rings ([7f7396b](https://github.com/lownignitus/SkillHelper/commit/7f7396bddd90675f8847ff038d37670416da8558))
+- Fade the modern layout to a fixed alpha ([27740b0](https://github.com/lownignitus/SkillHelper/commit/27740b0e469a3db75a3187bd8d4723b7712ed23e))
+- Hide the legacy parts when modern draws first ([45a9e0d](https://github.com/lownignitus/SkillHelper/commit/45a9e0d4bdbec76d4b5856307932a270ee61edfc))
+- Enlarge the modern rings and crop the icon edges ([388c655](https://github.com/lownignitus/SkillHelper/commit/388c655712bcf572fb312765a6bb39fa99600865))
+- Give the title buttons one size ([d7a1a2f](https://github.com/lownignitus/SkillHelper/commit/d7a1a2f3fd49993f2f1c54b7615b2acfe6983a05))
+
+### Documentation
+
+- Describe the trainer waypoint and learning ([4e41b5f](https://github.com/lownignitus/SkillHelper/commit/4e41b5fe3b3ebbb2b35ebbed5087992b5aeea9bc))
+- Describe phase d ([50c9de9](https://github.com/lownignitus/SkillHelper/commit/50c9de926737e0c828471d7d56129762352ea161))
+
+### Maintenance
+
+- Mention rings in the notes line ([1b64746](https://github.com/lownignitus/SkillHelper/commit/1b647462828d9e27a55492b09263722e34542ebe))
+
+### New Features
+
+- Clear the trainer waypoint on arrival ([40930c1](https://github.com/lownignitus/SkillHelper/commit/40930c1663ea70e60da8001493581382669cfbc7))
+- Explain and reset learned trainers ([8746407](https://github.com/lownignitus/SkillHelper/commit/87464077ced9f4873be6438b2c796c53c09f8317))
+- Learn trainer locations ([e3655a3](https://github.com/lownignitus/SkillHelper/commit/e3655a34122ed307cc2856301d46069a064c0bdd))
+- Set a waypoint to the tier's trainer ([d86805f](https://github.com/lownignitus/SkillHelper/commit/d86805f29f22fbdc92e68ac8494d107f81c693a5))
+- Add trainer locations ([72d6f60](https://github.com/lownignitus/SkillHelper/commit/72d6f60d133778979710b95928539fc8057df70f))
+- Follow the game's colorblind mode ([6a92702](https://github.com/lownignitus/SkillHelper/commit/6a92702a2e49ddf3caaf8abc958c57e84dd63784))
+- Draw with iLvLr's palette ([72c225e](https://github.com/lownignitus/SkillHelper/commit/72c225ef251df44fcbe6fec8ad206b92cddc94f2))
+- Explain the yellow badge in the tooltip and options ([49f9cba](https://github.com/lownignitus/SkillHelper/commit/49f9cba0002fd87c0bb7705e903d4f80fd18bc8a))
+- Add a yellow badge for recipes to train ([70e1eaa](https://github.com/lownignitus/SkillHelper/commit/70e1eaa7612398e965b97034e48b31b1fff2a142))
+- Explain the badges on the options page ([bac5cd4](https://github.com/lownignitus/SkillHelper/commit/bac5cd453962640c2e4477a25ae4cb40754e650f))
+- Show the badge icons in the profession tooltip ([c3931c3](https://github.com/lownignitus/SkillHelper/commit/c3931c3a835f1463404c79612b74c74f7a7a0731))
+- Add a bag bar style collapse to the modern layout ([124df7c](https://github.com/lownignitus/SkillHelper/commit/124df7c34c6fd50e75057c983ee5ee6d684cb22d))
+- Outline and enlarge the modern badges ([ae6e4a6](https://github.com/lownignitus/SkillHelper/commit/ae6e4a630ad6b7200068977e19faf20d210eb0ae))
+- Enlarge and center the modern badges ([8b94082](https://github.com/lownignitus/SkillHelper/commit/8b940828c99be287014deee9f06265f6f4a1e3d1))
+- Color the full modern rings blue ([125f91f](https://github.com/lownignitus/SkillHelper/commit/125f91f75bed5d30681983696752ae32def7a032))
+- Add the training and pin badges to the modern rings ([784cb6a](https://github.com/lownignitus/SkillHelper/commit/784cb6a1ee86dc6d908cd48509aa45fa6eee6f14))
+- Add a spell icon position setting for modern ([dbce030](https://github.com/lownignitus/SkillHelper/commit/dbce03097d4ff98803187b2e4851d966bf6051a8))
+- Tuck the modern spell icons between the rings ([be728da](https://github.com/lownignitus/SkillHelper/commit/be728dafb95128ff285fcaf108b75744a0ea2e86))
+- Add the secondary spell icons to the modern layout ([00afafd](https://github.com/lownignitus/SkillHelper/commit/00afafdb92cac909724122180971db73d9536e2b))
+- Add a vertical orientation to the modern layout ([0932456](https://github.com/lownignitus/SkillHelper/commit/0932456ad3901880aeb044dafeaf309beb411efc))
+- Show the sliders as percentages ([d97795c](https://github.com/lownignitus/SkillHelper/commit/d97795c75b94c151f9ebddc2fcd3566ae7fede09))
+- Fade the modern layout by the minimum alpha slider ([37ccc70](https://github.com/lownignitus/SkillHelper/commit/37ccc70960f11204ed34a9b0f995ed19921eaad6))
+- Back the modern icons with a black disc ([53aa42b](https://github.com/lownignitus/SkillHelper/commit/53aa42bacf681d61529ef98f84c55c3363f0f273))
+- Fade the modern rings further ([87f51cb](https://github.com/lownignitus/SkillHelper/commit/87f51cb1fe3379c07b81330e107f9133674367ef))
+- Fade the modern icons and rings separately ([6809bd4](https://github.com/lownignitus/SkillHelper/commit/6809bd46a4cca3421e2335b19014ba7980bd4915))
+- Ease the mouseover fade in and out ([9bc4573](https://github.com/lownignitus/SkillHelper/commit/9bc4573f053516efe06b8e49c616cec5eba83b19))
+- Add the modern layout ([f0f1c7e](https://github.com/lownignitus/SkillHelper/commit/f0f1c7e246c057d6a849633c0e669776b0dd60d6))
+- Add a button to reset the position and tiers ([e795cd1](https://github.com/lownignitus/SkillHelper/commit/e795cd1dab69cf5a4f45be85a9ded46272e08271))
+- Rebuild the options page on the settings list ([429021d](https://github.com/lownignitus/SkillHelper/commit/429021d9f53ea043d80b599173ed724fdd5f3b8d))
+- Remove the window's close button ([222a2ed](https://github.com/lownignitus/SkillHelper/commit/222a2edac6df944efc4153dba4c84511191a7f9f))
+- **Breaking:** Remove the window lock ([1c417db](https://github.com/lownignitus/SkillHelper/commit/1c417dbff3d7b37cca992890be7c5051f47a8d5f))
+- Move the window from edit mode ([47296d2](https://github.com/lownignitus/SkillHelper/commit/47296d20ff6eb87ed4f0ca87dbf7d01ac70e78bf))
+- Save the window position in the settings ([1010428](https://github.com/lownignitus/SkillHelper/commit/101042833d9d7c456aaac918c9b99043b5bb5c07))
+- **Breaking:** Remove the old layout ([3abb339](https://github.com/lownignitus/SkillHelper/commit/3abb3391099fc655aa966759fbd3d0408f6c10f0))
+
+### Refactored
+
+- Split the profession data from the legacy drawing ([c8d3fa2](https://github.com/lownignitus/SkillHelper/commit/c8d3fa2b0984e459e636ed9c4b974447587b09d5))
+
+### Style
+
+- Show the addon's name without the green ([01097e9](https://github.com/lownignitus/SkillHelper/commit/01097e974ab8468f34c5e787bc6bfd3b2ab2f6a9))
+
+### ci
+
+- Create a GitHub release with an installable zip on each tag ([c4909fc](https://github.com/lownignitus/SkillHelper/commit/c4909fc6761a2b3edea3107f2636eb4143480bc2))
+
 ## [6.1.0] - December 10, 2026
 
 ### Bug Fixes

@@ -2,10 +2,11 @@
 ## Title: Skill Helper
 ## X-Curse-Project-ID: 25571
 ## Author: JerichoHM, LownIgnitus
-## Version: 6.1.0
-## X-Date: 2026/12/10
+## Version: 7.0.1
+## X-Date: 2026/12/13
 ## X-Website: https://github.com/lownignitus/SkillHelper
-## Notes: Your professions in one window: skill bars with one-click profession and spell buttons.
+## Notes: Your professions in one window: skill bars or rings with one-click profession and spell buttons.
+## SavedVariables: shTrainers
 ## SavedVariablesPerCharacter: shSettings
 ## IconTexture: Interface\AddOns\SkillHelper\IMAGES\icon
 ## AddonCompartmentFunc: SkillHelper_OnAddonCompartmentClick
@@ -13,9 +14,13 @@
 ## AddonCompartmentFuncOnLeave: SkillHelper_OnAddonCompartmentLeave
 
 Data.lua
+Trainers.lua
 Tiers.lua
 Settings.lua
 Options.lua
+Options.xml
 Bars.lua
+Legacy.lua
+Modern.lua
 Display.lua
 Core.lua

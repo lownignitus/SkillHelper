@@ -1,54 +1,144 @@
 -- Title: Skill Helper
 -- Author: JerichoHM, LownIgnitus
--- Desc: Draws, updates and clears the profession bars and their buttons
+-- Desc: Reads the professions shown in the window and hands them to the
+-- layout, with the tooltip, tier menu and profession opening every layout
+-- shares
 
 local addonName, ns = ...
 
--- Frames Table
-local bars = {}
+-- The layouts, by the layout setting's value. Each file that draws a
+-- layout adds a table with show(), which shows the layout's parts of the
+-- window, hide(), which hides them, draw(entries), which draws the
+-- professions ns.updateData read, in order, and setFade(amount), which
+-- fades its parts by the mouseover fade's amount, from 0 (shown) to 1
+-- (faded).
+ns.layouts = {}
+-- The layout last drawn, so a change of layout hides the others first,
+-- and the fade knows which layout to fade. nil until the first draw.
+ns.activeLayout = nil
 
--- Shows a bar's tooltip: the profession, the tier the bar shows with its
--- level, and a red line when the newest tier isn't trained.
-local function barTooltip(bar)
-	GameTooltip:SetOwner(bar, "ANCHOR_TOP")
-	GameTooltip:ClearLines()
-	GameTooltip:AddLine(bar.profName)
-	if bar.tierName then
-		GameTooltip:AddLine(bar.tierName .. ": " .. bar.levelText, 1, 1, 1)
+-- The colors both layouts draw with, iLvLr's palette: the skill's fill,
+-- the fill at max, the red "!" and the yellow "!", each r, g, b from 0
+-- to 1. The colorblind set is the Okabe-Ito palette, as iLvLr's.
+local STANDARD = {
+	fill  = { 0.243, 0.878, 0.243 }, -- #3ee03e green
+	max   = { 0.000, 0.800, 1.000 }, -- #00ccff light blue
+	alert = { 1.000, 0.290, 0.290 }, -- #ff4a4a red
+	train = { 1.000, 0.820, 0.000 }, -- #ffd100 yellow
+}
+local COLORBLIND = {
+	fill  = { 0.337, 0.706, 0.914 }, -- #56B4E9 sky blue
+	max   = { 0.800, 0.475, 0.655 }, -- #CC79A7 reddish purple
+	alert = { 0.835, 0.369, 0.000 }, -- #D55E00 vermillion
+	train = { 0.941, 0.894, 0.259 }, -- #F0E442 yellow
+}
+
+-- The colors to draw with: the colorblind set while the game's
+-- colorblind mode (Options > Accessibility > Colors, CVar colorblindMode)
+-- is on. Core.lua redraws when that setting changes.
+function ns.palette()
+	if C_CVar.GetCVarBool("colorblindMode") then
+		return COLORBLIND
+	end
+	return STANDARD
+end
+
+-- The badges as text, for the tooltip, the tier menu and the options
+-- page: each atlas 14 high, keeping its shape. The red and yellow "!" are
+-- QuestNormal tinted like the badges; text can't turn the atlas gray
+-- first, so their colors may look a little warmer. The pin is
+-- friends-icon-pinned. Each is built on first use, once the atlas data
+-- is surely loaded. color is r, g, b from 0 to 1, or nil for the atlas's
+-- own colors; markup takes 0 to 255. Kept by palette, so a change of
+-- colorblind mode builds the other set.
+local MARKUP_HEIGHT = 14
+local cache = {}
+local function getMarkup(key, atlas, color)
+	local palette = ns.palette()
+	cache[palette] = cache[palette] or {}
+	local markups = cache[palette]
+	if not markups[key] then
+		local info = C_Texture.GetAtlasInfo(atlas)
+		local width = math.floor(info.width * MARKUP_HEIGHT / info.height + 0.5)
+		if color then
+			local r = math.floor(color[1] * 255 + 0.5)
+			local g = math.floor(color[2] * 255 + 0.5)
+			local b = math.floor(color[3] * 255 + 0.5)
+			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT, 0, 0, r, g, b)
+		else
+			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT)
+		end
+	end
+	return markups[key]
+end
+
+function ns.alertMarkup()
+	return getMarkup("alert", "QuestNormal", ns.palette().alert)
+end
+
+function ns.trainMarkup()
+	return getMarkup("train", "QuestNormal", ns.palette().train)
+end
+
+function ns.pinMarkup()
+	return getMarkup("pin", "friends-icon-pinned")
+end
+
+-- Shows a layout's alert badge for a profession: red when the newest
+-- tier isn't trained, yellow when there is a recipe to train, hidden
+-- otherwise. tex is the badge's texture, the QuestNormal "!", made gray
+-- and tinted. Returns whether it shows.
+function ns.setAlert(tex, info)
+	local color
+	if info.newTierName then
+		color = ns.palette().alert
+	elseif info.canTrain then
+		color = ns.palette().train
 	else
-		GameTooltip:AddLine(bar.levelText, 1, 1, 1)
+		return false
 	end
-	if bar.tierName then
-		GameTooltip:AddLine(bar.pinned and "Pinned" or "Auto: the highest tier learned", 0.7, 0.7, 0.7)
+	tex:SetDesaturated(true)
+	tex:SetVertexColor(color[1], color[2], color[3])
+	return true
+end
+
+-- Shows a profession's tooltip on owner: the profession, the tier shown
+-- with its level, after the pin when it is pinned, whether it is pinned
+-- or Auto, a red line after the "!" when the newest tier isn't trained,
+-- and a yellow one after the yellow "!" when there is a recipe to train.
+-- info is the profession's entry from ns.updateData.
+function ns.professionTooltip(owner, info)
+	GameTooltip:SetOwner(owner, "ANCHOR_TOP")
+	GameTooltip:ClearLines()
+	GameTooltip:AddLine(info.profName)
+	local level = info.levelText
+	if info.tierName then
+		level = info.tierName .. ": " .. level
 	end
-	if bar.newTierName then
-		GameTooltip:AddLine(bar.newTierName .. " is not trained", 1, 0.3, 0.3)
+	if info.pinned then
+		level = ns.pinMarkup() .. " " .. level
+	end
+	GameTooltip:AddLine(level, 1, 1, 1)
+	if info.tierName then
+		GameTooltip:AddLine(info.pinned and "Pinned" or "Auto: the highest tier learned", 0.7, 0.7, 0.7)
+	end
+	if info.newTierName then
+		GameTooltip:AddLine(ns.alertMarkup() .. " " .. info.newTierName .. " is not trained", unpack(ns.palette().alert))
+	end
+	if info.canTrain then
+		GameTooltip:AddLine(ns.trainMarkup() .. " Recipes to train for " .. info.tierName, unpack(ns.palette().train))
 	end
 	GameTooltip:Show()
 end
 
--- The red "!" as text, for the tier menu: the QuestNormal atlas at 14
--- high, keeping its shape, tinted like the bar's alert. Text can't turn
--- the atlas gray first, so its red may look a little warmer. Built on
--- first use, once the atlas data is surely loaded.
-local alertMarkup
-local function getAlertMarkup()
-	if not alertMarkup then
-		local info = C_Texture.GetAtlasInfo("QuestNormal")
-		local width = math.floor(info.width * 14 / info.height + 0.5)
-		alertMarkup = CreateAtlasMarkup("QuestNormal", width, 14, 0, 0, 255, 77, 77)
-	end
-	return alertMarkup
-end
-
--- Opens a bar's tier menu on right-click: Auto first, then every tier
+-- Opens a profession's tier menu on owner: Auto first, then every tier
 -- newest first with its level, untrained tiers marked with the red "!".
 -- Picking an entry pins that tier, or unpins for Auto, and redraws. In
 -- combat the pin saves and the redraw waits for combat to end, as
 -- ns.updateData does. A profession without tiers, such as Archaeology,
--- has no menu.
-local function openTierMenu(bar)
-	local skillLine = bar.skillLine
+-- has no menu. info is the profession's entry from ns.updateData.
+function ns.openTierMenu(owner, info)
+	local skillLine = info.skillLine
 	local tiers = ns.getTiers(skillLine)
 	if #tiers == 0 then
 		return
@@ -72,8 +162,8 @@ local function openTierMenu(bar)
 		return MenuResponse.Close
 	end
 
-	MenuUtil.CreateContextMenu(bar, function(owner, root)
-		root:CreateTitle(bar.profName)
+	MenuUtil.CreateContextMenu(owner, function(_, root)
+		root:CreateTitle(info.profName)
 		local autoText = "Auto"
 		if auto then
 			autoText = "Auto (" .. auto.name .. ")"
@@ -85,11 +175,71 @@ local function openTierMenu(bar)
 			if tier.trained then
 				text = format("%s: %d/%d", tier.name, tier.rank + tier.modifier, tier.max)
 			else
-				text = tier.name .. " " .. getAlertMarkup()
+				text = tier.name .. " " .. ns.alertMarkup()
 			end
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
+
+		-- A waypoint to the nearest trainer of the tier the bar shows,
+		-- when one is listed or learned for the player's faction.
+		local shown = ns.getShownTier(skillLine, tiers)
+		local trainer, sideUnknown
+		if shown then
+			trainer, sideUnknown = ns.getTrainer(skillLine, tiers, shown)
+		end
+		if trainer then
+			root:CreateDivider()
+			root:CreateButton("Waypoint to the " .. shown.name .. " trainer", function()
+				ns.setTrainerWaypoint(trainer, info.profName, sideUnknown)
+			end)
+		end
 	end)
+end
+
+-- The waypoint ns.setTrainerWaypoint last set, as map and x, y from 0
+-- to 1, so arriving clears only our own.
+local trainerWaypoint
+
+-- Sets the map's waypoint on a trainer from ns.getTrainer and tracks it,
+-- as the world map's own waypoint does (Blizzard_WorldMap.lua), so the
+-- game shows its arrow and distance. profName names a trainer listed
+-- without a name. sideUnknown adds that a Shattrath trainer serves only
+-- the Aldor, when the player's side isn't known.
+function ns.setTrainerWaypoint(trainer, profName, sideUnknown)
+	local map = C_Map.GetMapInfo(trainer.map)
+	local city = map and map.name or ""
+	if not C_Map.CanSetUserWaypointOnMap(trainer.map) then
+		ns.print("Can't set a waypoint in " .. city .. ".")
+		return
+	end
+	local point = UiMapPoint.CreateFromCoordinates(trainer.map, trainer.x / 100, trainer.y / 100)
+	C_Map.SetUserWaypoint(point)
+	C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+	trainerWaypoint = { map = trainer.map, x = trainer.x / 100, y = trainer.y / 100 }
+	local name = trainer.name or ("the " .. profName .. " trainer")
+	if sideUnknown then
+		name = name .. " (Aldor only)"
+	end
+	ns.print("Waypoint: " .. name .. ", " .. city)
+end
+
+-- Clears the map's waypoint on arrival, when it is still the trainer
+-- waypoint we set. The game reports arrival at the map's waypoint but
+-- never clears it (SuperTrackedFrame.lua); a waypoint the player set
+-- since is left alone.
+function ns.clearTrainerWaypoint()
+	local ours = trainerWaypoint
+	trainerWaypoint = nil
+	local current = ours and C_Map.GetUserWaypoint()
+	if not current or current.uiMapID ~= ours.map then
+		return
+	end
+	-- The game returns the position as a plain table, without
+	-- Vector2D's methods (seen in game).
+	local x, y = current.position.x, current.position.y
+	if math.abs(x - ours.x) < 0.001 and math.abs(y - ours.y) < 0.001 then
+		C_Map.ClearUserWaypoint()
+	end
 end
 
 -- The tier the last profession button click asked the window for,
@@ -147,6 +297,19 @@ end
 -- OpenProfessionFrameToRecipe). An untrained tier isn't among the
 -- window's expansions, so an untrained pin opens on Auto's tier. A
 -- profession without tiers opens as the game chooses.
+-- Closes the profession window when it shows this profession, or opens
+-- it on the bar's tier. Asks the game rather than remembering, because
+-- the window also closes with its X button or Escape. ProfessionsFrame
+-- is nil until Blizzard_Professions loads.
+function ns.toggleProfession(skillLine)
+	local base = C_TradeSkillUI.GetBaseProfessionInfo()
+	if ProfessionsFrame and ProfessionsFrame:IsShown() and base and base.professionID == skillLine then
+		C_TradeSkillUI.CloseTradeSkill()
+	else
+		ns.openProfession(skillLine)
+	end
+end
+
 function ns.openProfession(skillLine)
 	local tiers = ns.getTiers(skillLine)
 	local tier = ns.getShownTier(skillLine, tiers)
@@ -160,215 +323,6 @@ function ns.openProfession(skillLine)
 		ProfessionsFrame:SetOpenRecipeResponse(tier.id)
 	end
 	C_TradeSkillUI.OpenTradeSkill(skillLine)
-end
-
--- tierName is the expansion tier the bar shows, such as "Dragon Isles",
--- or nil for a profession without tiers. newTierName is the newest
--- tier's name when it isn't trained, which shows the alert, or nil.
--- pinned is true when the player pinned the tier. A pinned tier may be
--- untrained, with a maxRank of 0.
-function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, pinned, y)
-	local name2, iconID2
-	local barx, btnax, btnbx
-	-- The gathering professions overwrite name with their journal spell's
-	-- name below, so keep the profession's own name for the bars table key
-	-- and the bar text. ns.cleanUp matches bars to professions by this name.
-	local profName = name
-	-- How full the bar is. An untrained tier reads 0/0, so draw it empty
-	-- rather than divide by zero.
-	local fill = 0
-	if maxRank > 0 then
-		fill = (rank + rankModifier) / maxRank
-	end
---	print("Profession: " .. name .. ", skillLine: " .. skillLine .. ", iconID: " .. iconID)
-	if shSettings.options.shRev == false then
-		-- Skill Bar XbPoint
-		barx = 6
-		-- Skill Button 1 X Point
-		btnax = 0
-		-- Skill Button 2 X Point
-		btnbx = 0
-	else
-		if shSettings.options.shNewLayout == true then
-			-- Skill Bar X Point
-			barx = 42
-			-- Skill Button 1 X Point
-			btnax = -197
-			-- Skill Button 2 X Point
-			btnbx = 0
-		else
-			-- Skill Bar X Point
-			barx = 6
-			-- Skill Button 1 X Point
-			btnax = -197
-			-- Skill Button 2 X Point
-			btnbx = 0
-		end
-	end
-
-	if shSettings.options.shNewLayout == false then
-		y = y + 17
-	end
-
-	local bar = bars[name]
-	if not bar then --if bar doesn't exist
-		-- The Skill bar
-		bar = CreateFrame("StatusBar", nil, ns.barFrame, "BackdropTemplate")
-		bar:SetFrameStrata("BACKGROUND")
-		bar:SetPoint("TOPLEFT", ns.barFrame, "TOPLEFT", barx, y)
-		bar:SetSize(160,18)
-		bar:SetBackdrop(ns.barBG)
-		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
-		bar:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
-		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
-		bar:SetMinMaxValues(0,1)
-		bar:SetValue(fill)
-		bar:SetScript("OnEnter", function(self) barTooltip(self); ns.mouseOverEnter(); end)
-		bar:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
-		bar:SetScript("OnMouseUp", function(self, button)
-			if button == "RightButton" then
-				GameTooltip:Hide()
-				openTierMenu(self)
-			end
-		end)
-
-		-- The text on the Skill Bar
-		local barTxt = bar:CreateFontString(nil, "ARTWORK");
-		barTxt:SetFont("Fonts\\FRIZQT__.TTF", 10);
-		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
-		bar.text = barTxt
-
-		-- The training alert, a red "!" at the bar's left edge, shown when
-		-- the newest tier isn't trained. QuestNormal is the yellow "!"
-		-- over quest givers, made gray and tinted red. Scale it to 16
-		-- high and keep the atlas's shape.
-		local alert = bar:CreateTexture(nil, "OVERLAY")
-		alert:SetAtlas("QuestNormal", true)
-		local w, h = alert:GetSize()
-		alert:SetSize(w * 16 / h, 16)
-		alert:SetDesaturated(true)
-		alert:SetVertexColor(1, 0.3, 0.3)
-		alert:SetPoint("LEFT", bar, "LEFT", 2, 0)
-		bar.alert = alert
-
-		-- The pin mark at the bar's right edge, shown while the bar's tier
-		-- is pinned. friends-icon-pinned is the pin Blizzard's Recent
-		-- Allies list marks pinned players with. Scale it to 14 high and
-		-- keep the atlas's shape.
-		local pin = bar:CreateTexture(nil, "OVERLAY")
-		pin:SetAtlas("friends-icon-pinned", true)
-		w, h = pin:GetSize()
-		pin:SetSize(w * 14 / h, 14)
-		pin:SetPoint("RIGHT", bar, "RIGHT", -2, 0)
-		bar.pin = pin
-
-		-- Text formatting for the text on the Skill Bar
-		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", name, rank, rankModifier, maxRank)
-
-		-- The first button on the skills action bar
-		local barBtn1 = CreateFrame("Button", nil, bar, "SecureActionButtonTemplate");
-		barBtn1:SetSize(18,18);
-		barBtn1:SetMouseClickEnabled(true);
-		barBtn1:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
-		if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
-			if numSpells == 2 then
-				--Is Fishing or Mining or Skinning or Herbalism swap spell 1 and 2
-				name2 = name
-				iconID2 = iconID			
-				name, iconID = ns.getButton(skillLine, numSpells)
-			else
-				--nothing
-			end
-		end
-		barBtn1:SetNormalTexture(iconID)
-		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); ns.mouseOverEnter(); end)
-		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
-		-- Closes the profession window when it shows this profession, or
-		-- opens it. Asks the game rather than remembering, because the
-		-- window also closes with its X button or Escape. ProfessionsFrame
-		-- is nil until Blizzard_Professions loads.
-		barBtn1:SetScript("OnClick", function(self)
-			local base = C_TradeSkillUI.GetBaseProfessionInfo()
-			if ProfessionsFrame and ProfessionsFrame:IsShown() and base and base.professionID == skillLine then
-				C_TradeSkillUI.CloseTradeSkill()
-			else
-				ns.openProfession(skillLine)
-			end
-		end);
-		bar.btn1 = barBtn1
-
-		-- The second button on the skills action bar if applicable
-		if numSpells == 2 then
---			print("Button 2" .. name)
-			-- Alchemy, Blacksmithing, Leatherworking, or Tailoring
-			if skillLine == 171 or skillLine == 164 or skillLine == 165 or skillLine == 197 then
-				ns.print("Found a second spell for " .. name .. ". Please report this.")
-			elseif skillLine == 202 then
-				--Engineering Do nothing
-			else
-				local barBtn2 = CreateFrame("Button", nil, barBtn1, "SecureActionButtonTemplate");
-				barBtn2:SetPoint("TOPLEFT", barBtn1, "TOPRIGHT", btnbx, 0);
-				barBtn2:SetSize(18,18);
-				barBtn2:SetMouseClickEnabled(true);
-				barBtn2:RegisterForClicks("AnyUp", "AnyDown");
-				if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
-					--is Fishing nothing
-				else
-					name2, iconID2 = ns.getButton(skillLine, numSpells)
-				end
---				print("name2 " ..name2.. ", iconID2 " ..iconID2)
-				barBtn2:SetNormalTexture(iconID2)
-				barBtn2:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight");
-				barBtn2:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines(); GameTooltip:AddLine(name2); GameTooltip:Show(); ns.mouseOverEnter(); end)
-				barBtn2:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
-				barBtn2:SetAttribute("type1", "spell");
-				barBtn2:SetAttribute("spell", name2);
-				bar.btn2 = barBtn2
-			end
-		end
-
-		-- Add to the array
-		bars[profName] = bar
-	else --if bar exists
-		bar:ClearAllPoints()
-	end
-
-	bar:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", barx, y-4)
-	-- Place the first button on every draw, not only when the bar is new,
-	-- so Reverse applies without a reload. The second button is anchored
-	-- to the first and follows it.
-	bar.btn1:ClearAllPoints()
-	bar.btn1:SetPoint("TOPLEFT", bar, "TOPRIGHT", btnax, 0)
-	bar:SetValue(fill)
-
-	-- What the bar's tooltip shows, read when the mouse enters
-	bar.profName = profName
-	bar.skillLine = skillLine
-	bar.tierName = tierName
-	bar.newTierName = newTierName
-	bar.pinned = pinned
-	if maxRank > 0 then
-		bar.levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
-	else
-		bar.levelText = "not trained"
-	end
-	bar.alert:SetShown(newTierName ~= nil)
-	bar.pin:SetShown(pinned == true)
-
-	if maxRank > 0 and rank == maxRank then -- set maxed skill level bar royal blue
-		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
-		
-		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
-	else -- otherwise keep bar green
-		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
-		
-		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
-	end
-
-	ns.frame:SetHeight((y - 27)* -1)
-	ns.barFrame:SetHeight((y - 27)* -1)
 end
 
 function ns.updateData()
@@ -409,11 +363,8 @@ function ns.updateData()
 		tinsert(profs, cooking)
 	end
 
---	table.foreach(profs, print)
-	-- Each bar's vertical offset in the window, 18 lower for each bar
-	local y = -19
-	-- Names of the professions drawn this update, for ns.cleanUp
-	local shown = {}
+	-- One entry per profession, in the window's order, for the layout
+	local entries = {}
 	for k, v in pairs(profs) do
 		-- Fetch the details for each Profession
 		-- name, icon, skillLevel, maxSkillLevel, numAbilities, spelloffset, skillLine, skillModifier, specializationIndex, specializationOffset
@@ -427,27 +378,81 @@ function ns.updateData()
 		if tier then
 			rank, rankModifier, maxRank, tierName = tier.rank, tier.modifier, tier.max, tier.name
 		end
-		-- The alert shows only when the newest tier isn't trained.
+		-- The red alert shows when the newest tier isn't trained, and
+		-- the yellow one when the tier shown has a trainer recipe to
+		-- learn at its skill. Both are kept: the badge shows red over
+		-- yellow (ns.setAlert), and the tooltip has a line for each.
 		local newest = tiers[1]
 		local newTierName
 		if newest and not newest.trained then
 			newTierName = newest.name
 		end
---		print(name .. ", " .. iconLink .. ", " .. rank .. ", " .. maxRank .. ", " .. numSpells .. ", " .. spelloffset .. ", " .. skillLine .. ", " .. rankModifier .. ", " .. specializationIndex .. ", " .. specializationOffset)
-		ns.drawBar(name, iconLink, rank, rankModifier, maxRank, numSpells, skillLine, tierName, newTierName, pinned, y)
-		y = y - 18
-
-		shown[name] = true
+		local canTrain = ns.canTrain(tier)
+		-- The profession's extra spell, cast by a small icon in the Modern
+		-- layout: the spell Legacy's second button casts, by the same
+		-- rules. Herbalism, Mining, Skinning and Fishing cast the
+		-- profession's own spell, by its name, with its icon; the others
+		-- cast their Spells entry in Data.lua (ns.getButton). Engineering
+		-- and the crafting professions without an extra spell have none.
+		-- The ring shows the profession's icon, except for those four,
+		-- whose ring opens their journal and so shows the journal's icon
+		-- (their Spells entry), as Legacy's first button.
+		local spellName, spellIcon
+		local ringIcon = iconLink
+		if numSpells == 2 then
+			if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
+				spellName, spellIcon = name, iconLink
+				local _, journalIcon = ns.getButton(skillLine, numSpells)
+				ringIcon = journalIcon or iconLink
+			elseif skillLine ~= 202 and skillLine ~= 171 and skillLine ~= 164 and skillLine ~= 165 and skillLine ~= 197 then
+				spellName, spellIcon = ns.getButton(skillLine, numSpells)
+			end
+		end
+		local levelText = "not trained"
+		if maxRank > 0 then
+			levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
+		end
+		-- tierName is the expansion tier shown, such as "Dragon Isles", or
+		-- nil for a profession without tiers. newTierName is the newest
+		-- tier's name when it isn't trained, which shows the alert, or
+		-- nil. pinned is true when the player pinned the tier. A pinned
+		-- tier may be untrained, with a max of 0. ringIcon is the Modern
+		-- ring's icon. spellName and spellIcon are the extra spell's, or
+		-- nil without one.
+		tinsert(entries, {
+			profName = name,
+			icon = iconLink,
+			rank = rank,
+			modifier = rankModifier,
+			max = maxRank,
+			levelText = levelText,
+			numSpells = numSpells,
+			skillLine = skillLine,
+			tierName = tierName,
+			newTierName = newTierName,
+			pinned = pinned == true,
+			canTrain = canTrain,
+			ringIcon = ringIcon,
+			spellName = spellName,
+			spellIcon = spellIcon,
+		})
 	end
-	ns.cleanUp(shown)
-end
-
--- Shows the bars of the professions drawn this update and hides the
--- rest, such as a bar turned off in options or a profession unlearned.
-function ns.cleanUp(shown)
-	for name, bar in pairs(bars) do
-		bar:SetShown(shown[name] == true)
+	local layout = ns.layouts[shSettings.options.layout] or ns.layouts.legacy
+	-- On a change of layout, hide the others first. The first draw hides
+	-- every other layout, since the window is built with Legacy's
+	-- backdrop and title bar.
+	if layout ~= ns.activeLayout then
+		for _, other in pairs(ns.layouts) do
+			if other ~= layout then
+				other.hide()
+			end
+		end
+		layout.show()
+		ns.activeLayout = layout
 	end
+	layout.draw(entries)
+	-- Draw the new layout at the current fade, new rings included.
+	ns.applyFade()
 end
 
 -- Returns the name and icon of a profession's extra spell, the Spells
