@@ -1,9 +1,12 @@
 # Skill Helper Changelog
 
-## [7.0.0] - December 12, 2026
+## [7.0.0] - December 13, 2026
 
 ### Bug Fixes
 
+- Read the waypoint position the game returns ([3c3a61b](https://github.com/lownignitus/SkillHelper/commit/3c3a61bc47e87c9224f249c7be2a53199b37be77))
+- Clear the trainer waypoint when the game reports it ([38dab0f](https://github.com/lownignitus/SkillHelper/commit/38dab0f27baeab5f6826c6b517fe26111bb3c08a))
+- Learn trainers once their recipes load ([f455be1](https://github.com/lownignitus/SkillHelper/commit/f455be1db9fd7b6bae834fddcfae431ef236f320))
 - Fit the modern book art inside its ring ([93e5bf0](https://github.com/lownignitus/SkillHelper/commit/93e5bf050969f85086431f654ae186132e70304f))
 - Ring the modern book in gold and enlarge it ([345f2cf](https://github.com/lownignitus/SkillHelper/commit/345f2cfde569ae0ee279bd181909c3a977f7e462))
 - Lighten the modern badges' stroke ([b7f4a9e](https://github.com/lownignitus/SkillHelper/commit/b7f4a9e718d5bd4379a705f8732f7d02916d10eb))
@@ -15,6 +18,7 @@
 
 ### Documentation
 
+- Describe the trainer waypoint and learning ([4e41b5f](https://github.com/lownignitus/SkillHelper/commit/4e41b5fe3b3ebbb2b35ebbed5087992b5aeea9bc))
 - Describe phase d ([50c9de9](https://github.com/lownignitus/SkillHelper/commit/50c9de926737e0c828471d7d56129762352ea161))
 
 ### Maintenance
@@ -23,6 +27,11 @@
 
 ### New Features
 
+- Clear the trainer waypoint on arrival ([40930c1](https://github.com/lownignitus/SkillHelper/commit/40930c1663ea70e60da8001493581382669cfbc7))
+- Explain and reset learned trainers ([8746407](https://github.com/lownignitus/SkillHelper/commit/87464077ced9f4873be6438b2c796c53c09f8317))
+- Learn trainer locations ([e3655a3](https://github.com/lownignitus/SkillHelper/commit/e3655a34122ed307cc2856301d46069a064c0bdd))
+- Set a waypoint to the tier's trainer ([d86805f](https://github.com/lownignitus/SkillHelper/commit/d86805f29f22fbdc92e68ac8494d107f81c693a5))
+- Add trainer locations ([72d6f60](https://github.com/lownignitus/SkillHelper/commit/72d6f60d133778979710b95928539fc8057df70f))
 - Follow the game's colorblind mode ([6a92702](https://github.com/lownignitus/SkillHelper/commit/6a92702a2e49ddf3caaf8abc958c57e84dd63784))
 - Draw with iLvLr's palette ([72c225e](https://github.com/lownignitus/SkillHelper/commit/72c225ef251df44fcbe6fec8ad206b92cddc94f2))
 - Explain the yellow badge in the tooltip and options ([49f9cba](https://github.com/lownignitus/SkillHelper/commit/49f9cba0002fd87c0bb7705e903d4f80fd18bc8a))
