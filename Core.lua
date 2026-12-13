@@ -85,11 +85,12 @@ function ns.eventFrame:TRAINER_UPDATE()
 	ns.learnTrainer()
 end
 
--- The tracked destination was reached. isWaypoint is a stop along the
--- way, not the destination (SuperTrackedFrame.lua). Clears the trainer
--- waypoint's pin (Bars.lua).
+-- The tracked destination was reached. isWaypoint is true when it is
+-- the map's waypoint, the pin the game itself never clears
+-- (SuperTrackedFrame.lua); seen in game, it can fire twice. Clears the
+-- trainer waypoint's pin (Bars.lua).
 function ns.eventFrame:NAVIGATION_DESTINATION_REACHED(isWaypoint)
-	if not isWaypoint then
+	if isWaypoint then
 		ns.clearTrainerWaypoint()
 	end
 end

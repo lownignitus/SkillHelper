@@ -224,9 +224,9 @@ function ns.setTrainerWaypoint(trainer, profName, sideUnknown)
 end
 
 -- Clears the map's waypoint on arrival, when it is still the trainer
--- waypoint we set. The game already stops tracking a waypoint on arrival
--- (SuperTrackedFrame.lua) but leaves its pin on the map; a waypoint the
--- player set since is left alone.
+-- waypoint we set. The game reports arrival at the map's waypoint but
+-- never clears it (SuperTrackedFrame.lua); a waypoint the player set
+-- since is left alone.
 function ns.clearTrainerWaypoint()
 	local ours = trainerWaypoint
 	trainerWaypoint = nil
