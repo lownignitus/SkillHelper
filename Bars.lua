@@ -45,6 +45,23 @@ function ns.pinMarkup()
 	return getMarkup("friends-icon-pinned")
 end
 
+-- Shows a layout's alert badge for a profession: red when the newest
+-- tier isn't trained, yellow when there is a recipe to train, hidden
+-- otherwise. tex is the badge's texture, the QuestNormal "!": made gray
+-- and tinted red, or left its own yellow. Returns whether it shows.
+function ns.setAlert(tex, info)
+	if info.newTierName then
+		tex:SetDesaturated(true)
+		tex:SetVertexColor(1, 0.3, 0.3)
+		return true
+	elseif info.canTrain then
+		tex:SetDesaturated(false)
+		tex:SetVertexColor(1, 1, 1)
+		return true
+	end
+	return false
+end
+
 -- Shows a profession's tooltip on owner: the profession, the tier shown
 -- with its level, after the pin when it is pinned, whether it is pinned
 -- or Auto, and a red line after the "!" when the newest tier isn't
@@ -257,12 +274,15 @@ function ns.updateData()
 		if tier then
 			rank, rankModifier, maxRank, tierName = tier.rank, tier.modifier, tier.max, tier.name
 		end
-		-- The alert shows only when the newest tier isn't trained.
+		-- The red alert shows when the newest tier isn't trained. Only
+		-- without it, the yellow one shows when the tier shown has a
+		-- trainer recipe to learn at its skill.
 		local newest = tiers[1]
 		local newTierName
 		if newest and not newest.trained then
 			newTierName = newest.name
 		end
+		local canTrain = newTierName == nil and ns.canTrain(tier)
 		-- The profession's extra spell, cast by a small icon in the Modern
 		-- layout: the spell Legacy's second button casts, by the same
 		-- rules. Herbalism, Mining, Skinning and Fishing cast the
@@ -306,6 +326,7 @@ function ns.updateData()
 			tierName = tierName,
 			newTierName = newTierName,
 			pinned = pinned == true,
+			canTrain = canTrain,
 			ringIcon = ringIcon,
 			spellName = spellName,
 			spellIcon = spellIcon,

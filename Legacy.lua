@@ -163,7 +163,7 @@ local function drawBar(info, y)
 
 	-- What the bar's tooltip and tier menu show, read when used
 	bar.info = info
-	bar.alert:SetShown(info.newTierName ~= nil)
+	bar.alert:SetShown(ns.setAlert(bar.alert, info))
 	bar.pin:SetShown(info.pinned)
 
 	if maxRank > 0 and rank == maxRank then -- set maxed skill level bar royal blue

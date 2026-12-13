@@ -107,3 +107,101 @@ function ns.printTiers()
 		end
 	end
 end
+
+-- The words that mark a trainer recipe in its source text, as
+-- "Profession Trainer: Dragon Isles Alchemy (80)". English only: the game
+-- has no global string for this label, so on another language's client
+-- no recipe matches and the yellow badge stays off.
+local TRAINER_TEXT = "Profession Trainer"
+
+-- Saves the trainer recipes not yet learned in the open profession
+-- window, for each of the profession's tiers, with the skill each needs:
+-- the number in parentheses after the trainer's name. Only for the
+-- player's own professions, not a linked, guild or NPC crafting list.
+-- Each tier's list is replaced whole, so recipes learned elsewhere drop
+-- off. The window lists every recipe whatever its filters
+-- (GetAllRecipeIDs).
+local function saveTrainable()
+	local ui = C_TradeSkillUI
+	if not ui.IsTradeSkillReady() or ui.IsTradeSkillLinked() or ui.IsTradeSkillGuild() or ui.IsNPCCrafting() then
+		return
+	end
+	local base = ui.GetBaseProfessionInfo()
+	if not base or not base.professionID then
+		return
+	end
+	local tierIDs = getTierIDs(base.professionID)
+	if #tierIDs == 0 then
+		return
+	end
+	local found = {}
+	for _, id in ipairs(tierIDs) do
+		found[id] = {}
+	end
+	for _, recipeID in ipairs(ui.GetAllRecipeIDs()) do
+		local recipe = ui.GetRecipeInfo(recipeID)
+		if recipe and not recipe.learned then
+			local source = ui.GetRecipeSourceText(recipeID)
+			local at = source and source:find(TRAINER_TEXT, 1, true)
+			if at then
+				local level = tonumber(source:match("%((%d+)%)", at)) or 1
+				for _, id in ipairs(tierIDs) do
+					if ui.IsRecipeInSkillLine(recipeID, id) then
+						found[id][recipeID] = level
+						break
+					end
+				end
+			end
+		end
+	end
+	for id, recipes in pairs(found) do
+		shSettings.trainable[id] = next(recipes) and recipes or nil
+	end
+	ns.updateData()
+end
+
+-- The window's recipe list updates many times as it opens and while it
+-- is used, so the save waits for a quiet half second.
+local savePending = false
+function ns.queueTrainable()
+	if savePending or not shSettings then
+		return
+	end
+	savePending = true
+	C_Timer.After(0.5, function()
+		savePending = false
+		saveTrainable()
+	end)
+end
+
+-- A learned recipe leaves its tier's list at once.
+function ns.recipeLearned(recipeID)
+	if not shSettings then
+		return
+	end
+	for id, recipes in pairs(shSettings.trainable) do
+		if recipes[recipeID] then
+			recipes[recipeID] = nil
+			if next(recipes) == nil then
+				shSettings.trainable[id] = nil
+			end
+			ns.updateData()
+			return
+		end
+	end
+end
+
+-- Whether a trained tier has a saved trainer recipe at or below its
+-- skill, so there is something to train now.
+function ns.canTrain(tier)
+	local recipes = tier and tier.trained and shSettings.trainable[tier.id]
+	if not recipes then
+		return false
+	end
+	for _, level in pairs(recipes) do
+		if level <= tier.rank then
+			return true
+		end
+	end
+	return false
+end

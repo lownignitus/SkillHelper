@@ -182,8 +182,6 @@ local function makeRing()
 	-- while the tier is pinned: friends-icon-pinned, from Blizzard's
 	-- Recent Allies list.
 	ring.alert = makeBadge(top, "QuestNormal", ALERT_HEIGHT, BADGE_OFFSET)
-	ring.alert.tex:SetDesaturated(true)
-	ring.alert.tex:SetVertexColor(1, 0.3, 0.3)
 	ring.pin = makeBadge(top, "friends-icon-pinned", PIN_HEIGHT, -BADGE_OFFSET)
 
 	ring:SetScript("OnEnter", function(self)
@@ -240,7 +238,7 @@ end
 local function setRing(ring, info)
 	ring.info = info
 	ring.icon:SetTexture(info.ringIcon)
-	ring.alert:SetShown(info.newTierName ~= nil)
+	ring.alert:SetShown(ns.setAlert(ring.alert.tex, info))
 	ring.pin:SetShown(info.pinned)
 	local share = 0
 	if info.max > 0 then

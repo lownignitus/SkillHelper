@@ -59,6 +59,10 @@ ns.defaults = {
 	-- shows. A profession with no entry shows Auto, the highest tier
 	-- learned.
 	["tiers"] = {},
+	-- Trainer recipes not yet learned, saved per tier when a profession
+	-- window opens: keyed by the tier's skill line ID, each a table of
+	-- recipe ID to the skill its trainer needs. Kept until learned.
+	["trainable"] = {},
 	-- The window's position: its point, the point of UIParent it is
 	-- anchored to, and the offset between them.
 	["position"] = {

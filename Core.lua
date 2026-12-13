@@ -10,6 +10,8 @@ local addonName, ns = ...
 ns.eventFrame = CreateFrame("Frame");
 ns.eventFrame:RegisterEvent("ADDON_LOADED");
 ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
+ns.eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
+ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -43,6 +45,16 @@ end
 
 function ns.eventFrame:SKILL_LINES_CHANGED()
 	ns.updateData()
+end
+
+-- A profession window opened or its recipes changed: save its trainer
+-- recipes (Tiers.lua).
+function ns.eventFrame:TRADE_SKILL_LIST_UPDATE()
+	ns.queueTrainable()
+end
+
+function ns.eventFrame:NEW_RECIPE_LEARNED(recipeID)
+	ns.recipeLearned(recipeID)
 end
 
 -- Registered only while an update is waiting on combat to end.
