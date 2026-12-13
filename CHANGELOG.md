@@ -1,5 +1,20 @@
 # Skill Helper Changelog
 
+## [7.0.1] - December 13, 2026
+
+### Bug Fixes
+
+- Shorten the profession checkbox labels ([5069626](https://github.com/lownignitus/SkillHelper/commit/5069626ffd29450a4b6e98615191823ec21e99bf))
+- Say the waypoint goes to the nearest trainer ([7528a41](https://github.com/lownignitus/SkillHelper/commit/7528a41501e8607ac3fbbe1278ec5d0b0df1d4c4))
+- Fit the trainer text on the page ([35e0bbf](https://github.com/lownignitus/SkillHelper/commit/35e0bbfb4af5816ce7566260584ab106af6ef8cc))
+- Waypoint to the nearest trainer ([06366a1](https://github.com/lownignitus/SkillHelper/commit/06366a1974342880c86531404eca441f54ade537))
+- Show both badge lines in the tooltip ([09eec90](https://github.com/lownignitus/SkillHelper/commit/09eec90cf8363a175edac8aa28ddf19ad9d6b775))
+
+### Documentation
+
+- Match the options page labels ([a66284c](https://github.com/lownignitus/SkillHelper/commit/a66284ca7ea5996d1b299bdd4707453482ec12a7))
+- Describe the nearest trainer and both badge lines ([da8566e](https://github.com/lownignitus/SkillHelper/commit/da8566e50ff3f8d3eac78ab19def891122b151c5))
+
 ## [7.0.0] - December 13, 2026
 
 ### Bug Fixes
