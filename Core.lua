@@ -15,6 +15,7 @@ ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
 ns.eventFrame:RegisterEvent("CVAR_UPDATE")
 ns.eventFrame:RegisterEvent("TRAINER_SHOW")
 ns.eventFrame:RegisterEvent("TRAINER_UPDATE")
+ns.eventFrame:RegisterEvent("NAVIGATION_DESTINATION_REACHED")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -82,6 +83,15 @@ end
 
 function ns.eventFrame:TRAINER_UPDATE()
 	ns.learnTrainer()
+end
+
+-- The tracked destination was reached. isWaypoint is a stop along the
+-- way, not the destination (SuperTrackedFrame.lua). Clears the trainer
+-- waypoint's pin (Bars.lua).
+function ns.eventFrame:NAVIGATION_DESTINATION_REACHED(isWaypoint)
+	if not isWaypoint then
+		ns.clearTrainerWaypoint()
+	end
 end
 
 -- Registered only while an update is waiting on combat to end.

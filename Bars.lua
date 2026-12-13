@@ -196,6 +196,10 @@ function ns.openTierMenu(owner, info)
 	end)
 end
 
+-- The waypoint ns.setTrainerWaypoint last set, as map and x, y from 0
+-- to 1, so arriving clears only our own.
+local trainerWaypoint
+
 -- Sets the map's waypoint on a trainer from ns.getTrainer and tracks it,
 -- as the world map's own waypoint does (Blizzard_WorldMap.lua), so the
 -- game shows its arrow and distance. profName names a trainer listed
@@ -211,11 +215,29 @@ function ns.setTrainerWaypoint(trainer, profName, sideUnknown)
 	local point = UiMapPoint.CreateFromCoordinates(trainer.map, trainer.x / 100, trainer.y / 100)
 	C_Map.SetUserWaypoint(point)
 	C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+	trainerWaypoint = { map = trainer.map, x = trainer.x / 100, y = trainer.y / 100 }
 	local name = trainer.name or ("the " .. profName .. " trainer")
 	if sideUnknown then
 		name = name .. " (Aldor only)"
 	end
 	ns.print("Waypoint: " .. name .. ", " .. city)
+end
+
+-- Clears the map's waypoint on arrival, when it is still the trainer
+-- waypoint we set. The game already stops tracking a waypoint on arrival
+-- (SuperTrackedFrame.lua) but leaves its pin on the map; a waypoint the
+-- player set since is left alone.
+function ns.clearTrainerWaypoint()
+	local ours = trainerWaypoint
+	trainerWaypoint = nil
+	local current = ours and C_Map.GetUserWaypoint()
+	if not current or current.uiMapID ~= ours.map then
+		return
+	end
+	local x, y = current.position:GetXY()
+	if math.abs(x - ours.x) < 0.001 and math.abs(y - ours.y) < 0.001 then
+		C_Map.ClearUserWaypoint()
+	end
 end
 
 -- The tier the last profession button click asked the window for,
