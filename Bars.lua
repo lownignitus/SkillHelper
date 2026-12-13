@@ -180,8 +180,8 @@ function ns.openTierMenu(owner, info)
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
 
-		-- A waypoint to the trainer of the tier the bar shows, when one
-		-- is listed for the player's faction.
+		-- A waypoint to the nearest trainer of the tier the bar shows,
+		-- when one is listed or learned for the player's faction.
 		local shown = ns.getShownTier(skillLine, tiers)
 		local trainer, sideUnknown
 		if shown then
@@ -378,15 +378,16 @@ function ns.updateData()
 		if tier then
 			rank, rankModifier, maxRank, tierName = tier.rank, tier.modifier, tier.max, tier.name
 		end
-		-- The red alert shows when the newest tier isn't trained. Only
-		-- without it, the yellow one shows when the tier shown has a
-		-- trainer recipe to learn at its skill.
+		-- The red alert shows when the newest tier isn't trained, and
+		-- the yellow one when the tier shown has a trainer recipe to
+		-- learn at its skill. Both are kept: the badge shows red over
+		-- yellow (ns.setAlert), and the tooltip has a line for each.
 		local newest = tiers[1]
 		local newTierName
 		if newest and not newest.trained then
 			newTierName = newest.name
 		end
-		local canTrain = newTierName == nil and ns.canTrain(tier)
+		local canTrain = ns.canTrain(tier)
 		-- The profession's extra spell, cast by a small icon in the Modern
 		-- layout: the spell Legacy's second button casts, by the same
 		-- rules. Herbalism, Mining, Skinning and Fishing cast the

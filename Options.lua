@@ -183,14 +183,16 @@ function ns.optionsInit()
 		return options.layout ~= "modern"
 	end)
 
-	addHeader(layout, "Bars")
+	-- The labels are short: the Settings list cuts a checkbox label off
+	-- at a fixed width.
+	addHeader(layout, "Professions shown")
 
 	local bars = {
-		{ "shPrim1", "Show first primary profession bar" },
-		{ "shPrim2", "Show second primary profession bar" },
-		{ "shArch", "Show Archaeology bar" },
-		{ "shFish", "Show Fishing bar" },
-		{ "shCook", "Show Cooking bar" },
+		{ "shPrim1", "First profession" },
+		{ "shPrim2", "Second profession" },
+		{ "shArch", "Archaeology" },
+		{ "shFish", "Fishing" },
+		{ "shCook", "Cooking" },
 	}
 	for _, bar in ipairs(bars) do
 		local setting = addSetting(bar[1], Settings.VarType.Boolean, bar[2], ns.updateData)
@@ -216,8 +218,9 @@ function ns.optionsInit()
 	-- The trainers learned in game (Tiers.lua), saved for the account.
 	-- Forgetting them, after asking, leaves the shipped list.
 	addHeader(layout, "Trainers")
-	addText(layout, "Opening a profession trainer's window teaches Skill Helper where that trainer is, for every character on this account.")
-	addText(layout, "Right-click a bar or ring for a waypoint to the tier's trainer.")
+	addText(layout, "Opening a profession trainer's window teaches Skill Helper where it is.")
+	addText(layout, "Learned trainers are shared by every character on this account.")
+	addText(layout, "Right-click a bar or ring for a waypoint to the nearest trainer for its tier.")
 	local function forgetTrainers()
 		wipe(shTrainers.trainers)
 		ns.print("Learned trainers forgotten.")
