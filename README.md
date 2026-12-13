@@ -76,7 +76,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 - **Scale:** the window's size, from 50% to 150%.
 - **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades the whole window down to the **Minimum alpha** slider's value. Modern fades the rings to that value and the icons only part of the way, never below half.
 - **Orientation**, **Spell icons**, **Book position**, **Collapse the rings** and **Reverse**, as above.
-- **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
+- **Professions shown:** first profession, second profession, Archaeology, Fishing, Cooking.
 - **Badges:** what the red "!", the yellow "!" and the pin mean, and that colors follow the game's Colorblind Mode.
 - **Trainers:** how Skill Helper learns trainers, and **Forget learned trainers**, which clears them after asking. The trainers it ships with stay.
 
