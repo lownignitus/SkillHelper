@@ -34,6 +34,7 @@ Right-click a bar to choose the tier it shows. The menu lists **Auto** first, th
 
 - **Auto** shows the highest tier you have learned, and moves up when you learn a newer one.
 - **Pick a tier** to pin the bar to it, trained or not, for example to level an older expansion's tier. Your choice is saved per character.
+- **Waypoint to the trainer**, last in the menu, sets the map's pin and the game's arrow on the trainer for the tier the bar shows, and names the trainer in chat. The pin clears when you arrive.
 
 Beside each bar:
 
@@ -41,6 +42,14 @@ Beside each bar:
 - **Spell button**, where the profession has one: Disenchant, Prospecting, Milling, Survey, Cooking Fire, or the gathering profession's own spell.
 
 The window hides itself during pet battles and comes back when the battle ends.
+
+### Finding a trainer
+
+Skill Helper ships with trainer locations for most tiers. Classic and Cataclysm point to Stormwind or Orgrimmar, by your faction; Battle for Azeroth to Boralus or Dazar'alor; in Shattrath, to your Aldor or Scryer side.
+
+Opening a profession trainer's window teaches Skill Helper where that trainer is, when it isn't already listed there, and says so in chat. Learned trainers are shared by every character on your account, and waypoints go to them first. **Forget learned trainers** on the options page clears them.
+
+Gaps: Pandaria, Draenor and Legion have few trainers listed, so most of their tiers have no waypoint until you learn one. Some locations come from guides and are approximate. A trainer with nothing left to teach you isn't learned, since its window lists no recipes.
 
 ## Layouts
 
@@ -69,6 +78,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 - **Orientation**, **Spell icons**, **Book position**, **Collapse the rings** and **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
 - **Badges:** what the red "!", the yellow "!" and the pin mean, and that colors follow the game's Colorblind Mode.
+- **Trainers:** how Skill Helper learns trainers, and **Forget learned trainers**, which clears them after asking. The trainers it ships with stay.
 
 Every change applies right away. The page's **Defaults** button puts every setting on it back to its default. **Reset position and tiers**, at the bottom of the page, centers the window and sets every bar back to Auto, after asking.
 
@@ -81,7 +91,7 @@ Left-click Skill Helper in the addon list beside the minimap to show or hide the
 | `/shelper info` | Prints the version and authors |
 | `/shelper` | Lists these commands |
 
-`/skillhelper` works the same as `/shelper`. Settings are saved per character.
+`/skillhelper` works the same as `/shelper`. Settings are saved per character; learned trainers are shared by your account.
 
 ## Install
 
@@ -98,17 +108,20 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | File | Holds |
 |---|---|
 | `Data.lua` | Profession data, second-button spells, Cooking and Fishing tier IDs, and backdrop styles |
-| `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows; saves the trainer recipes behind the yellow **!** |
+| `Trainers.lua` | Trainer locations by profession and tier slot, for the waypoint |
+| `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows; saves the trainer recipes behind the yellow **!**; picks a tier's trainer and learns trainers from their windows |
 | `Settings.lua` | Saved settings defaults, slash commands and the toggles behind them |
 | `Options.lua`, `Options.xml` | The options page and the addon list entry |
-| `Bars.lua` | Reads the professions shown and hands them to the layout; the color palette, badges, tooltip, tier menu and profession opening every layout shares |
+| `Bars.lua` | Reads the professions shown and hands them to the layout; the color palette, badges, tooltip, tier menu, trainer waypoint and profession opening every layout shares |
 | `Legacy.lua` | The Legacy layout: a skill bar per profession, with its buttons |
 | `Modern.lua` | The Modern layout: round profession icons in progress rings, with their spell icons, badges, and the professions book that folds them away |
 | `Display.lua` | The main window, its layout, mouseover, and pet battle hiding |
-| `Core.lua` | Events (skills, recipes, the colorblind setting) and startup |
+| `Core.lua` | Events (skills, recipes, trainers, arrival, the colorblind setting) and startup |
 
 The bars carry secure action buttons, which the game won't let addons create or change in combat. Updates during combat wait until it ends.
 
 Tier levels come from `C_SkillInfo`, which is ready at login; `C_TradeSkillUI` reads every tier as 0/0 until a profession window has opened. Its recipe list is also only ready then, which is why the trainer recipes are saved per character, and matched on the English source text ("Profession Trainer"). The game's list of tiers leaves out Cooking and Fishing, so their tier IDs are kept in `Data.lua`: add each new expansion's tier ID at the top of both lists.
+
+`Trainers.lua` counts tier slots from the oldest, Classic as 1, so it needs no tier IDs and new expansions add a slot at the end. Trainers learned in game are saved account-wide in `shTrainers`, keyed by creature ID; before a release, the ones in `WTF/Account/<account>/SavedVariables/SkillHelper.lua` can be folded into `Trainers.lua`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `release.sh` cuts a release from `master`: it sets the version and date in `SkillHelper.toc`, regenerates `CHANGELOG.md` with [git-cliff](https://git-cliff.org/), then tags and pushes. Run `./release.sh` to let git-cliff pick the next version from the commits, or `./release.sh 6.0.0` to set it.

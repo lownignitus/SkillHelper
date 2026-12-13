@@ -213,6 +213,26 @@ function ns.optionsInit()
 	addText(layout, "/shelper options  opens this page")
 	addText(layout, "/shelper info  shows the version and authors")
 
+	-- The trainers learned in game (Tiers.lua), saved for the account.
+	-- Forgetting them, after asking, leaves the shipped list.
+	addHeader(layout, "Trainers")
+	addText(layout, "Opening a profession trainer's window teaches Skill Helper where that trainer is, for every character on this account.")
+	addText(layout, "Right-click a bar or ring for a waypoint to the tier's trainer.")
+	local function forgetTrainers()
+		wipe(shTrainers.trainers)
+		ns.print("Learned trainers forgotten.")
+	end
+	local function confirmForget()
+		StaticPopup_ShowCustomGenericConfirmation({
+			text = "Forget every trainer Skill Helper learned on this account?",
+			callback = forgetTrainers,
+			acceptText = ACCEPT,
+			cancelText = CANCEL,
+		})
+	end
+	layout:AddInitializer(CreateSettingsButtonInitializer("Forget learned trainers", "Forget",
+		confirmForget, "Forget the trainers learned in game, for every character on this account. The trainers Skill Helper ships with stay.", true))
+
 	-- Defaults covers the settings above; this resets what the page
 	-- doesn't show, after asking, since tier choices take time to redo.
 	addHeader(layout, "Reset")

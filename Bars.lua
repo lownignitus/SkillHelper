@@ -179,7 +179,67 @@ function ns.openTierMenu(owner, info)
 			end
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
+
+		-- A waypoint to the trainer of the tier the bar shows, when one
+		-- is listed for the player's faction.
+		local shown = ns.getShownTier(skillLine, tiers)
+		local trainer, sideUnknown
+		if shown then
+			trainer, sideUnknown = ns.getTrainer(skillLine, tiers, shown)
+		end
+		if trainer then
+			root:CreateDivider()
+			root:CreateButton("Waypoint to the " .. shown.name .. " trainer", function()
+				ns.setTrainerWaypoint(trainer, info.profName, sideUnknown)
+			end)
+		end
 	end)
+end
+
+-- The waypoint ns.setTrainerWaypoint last set, as map and x, y from 0
+-- to 1, so arriving clears only our own.
+local trainerWaypoint
+
+-- Sets the map's waypoint on a trainer from ns.getTrainer and tracks it,
+-- as the world map's own waypoint does (Blizzard_WorldMap.lua), so the
+-- game shows its arrow and distance. profName names a trainer listed
+-- without a name. sideUnknown adds that a Shattrath trainer serves only
+-- the Aldor, when the player's side isn't known.
+function ns.setTrainerWaypoint(trainer, profName, sideUnknown)
+	local map = C_Map.GetMapInfo(trainer.map)
+	local city = map and map.name or ""
+	if not C_Map.CanSetUserWaypointOnMap(trainer.map) then
+		ns.print("Can't set a waypoint in " .. city .. ".")
+		return
+	end
+	local point = UiMapPoint.CreateFromCoordinates(trainer.map, trainer.x / 100, trainer.y / 100)
+	C_Map.SetUserWaypoint(point)
+	C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+	trainerWaypoint = { map = trainer.map, x = trainer.x / 100, y = trainer.y / 100 }
+	local name = trainer.name or ("the " .. profName .. " trainer")
+	if sideUnknown then
+		name = name .. " (Aldor only)"
+	end
+	ns.print("Waypoint: " .. name .. ", " .. city)
+end
+
+-- Clears the map's waypoint on arrival, when it is still the trainer
+-- waypoint we set. The game reports arrival at the map's waypoint but
+-- never clears it (SuperTrackedFrame.lua); a waypoint the player set
+-- since is left alone.
+function ns.clearTrainerWaypoint()
+	local ours = trainerWaypoint
+	trainerWaypoint = nil
+	local current = ours and C_Map.GetUserWaypoint()
+	if not current or current.uiMapID ~= ours.map then
+		return
+	end
+	-- The game returns the position as a plain table, without
+	-- Vector2D's methods (seen in game).
+	local x, y = current.position.x, current.position.y
+	if math.abs(x - ours.x) < 0.001 and math.abs(y - ours.y) < 0.001 then
+		C_Map.ClearUserWaypoint()
+	end
 end
 
 -- The tier the last profession button click asked the window for,

@@ -13,6 +13,9 @@ ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 ns.eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
 ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
 ns.eventFrame:RegisterEvent("CVAR_UPDATE")
+ns.eventFrame:RegisterEvent("TRAINER_SHOW")
+ns.eventFrame:RegisterEvent("TRAINER_UPDATE")
+ns.eventFrame:RegisterEvent("NAVIGATION_DESTINATION_REACHED")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -35,6 +38,10 @@ function ns.eventFrame:ADDON_LOADED(AddOn)
 		shSettings.options.layout = "legacy"
 	end
 	shSettings = ns.svCheck(ns.defaults, shSettings)
+	-- The trainers learned in game (Tiers.lua), saved for every character
+	-- of the account, by creature ID.
+	shTrainers = shTrainers or {}
+	shTrainers.trainers = shTrainers.trainers or {}
 
 -- Initialize Main Frame
 	ns.mainFrame()
@@ -63,6 +70,28 @@ end
 function ns.eventFrame:CVAR_UPDATE(name)
 	if name == "colorblindMode" and shSettings then
 		ns.updateData()
+	end
+end
+
+-- A trainer's window opened, or its list changed: learn where a
+-- profession trainer is (Tiers.lua). The window opens before its
+-- recipes load, so the list is read again when they arrive; a trainer
+-- already learned isn't announced twice.
+function ns.eventFrame:TRAINER_SHOW()
+	ns.learnTrainer()
+end
+
+function ns.eventFrame:TRAINER_UPDATE()
+	ns.learnTrainer()
+end
+
+-- The tracked destination was reached. isWaypoint is true when it is
+-- the map's waypoint, the pin the game itself never clears
+-- (SuperTrackedFrame.lua); seen in game, it can fire twice. Clears the
+-- trainer waypoint's pin (Bars.lua).
+function ns.eventFrame:NAVIGATION_DESTINATION_REACHED(isWaypoint)
+	if isWaypoint then
+		ns.clearTrainerWaypoint()
 	end
 end
 
