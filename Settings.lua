@@ -16,16 +16,6 @@ end
 -- Default saved settings. File scope so ns.reset and the options page
 -- can read them.
 ns.defaults = {
-	["colors"] = {
-		["full"] = 1,
-		["half"] = 0.5,
-		["maxr"] = 62/255,
-		["maxg"] = 105/255,
-		["maxb"] = 1,
-		["baser"] = 0,
-		["baseg"] = 0.7,
-		["baseb"] = 0,
-	},
 	["options"] = {
 		["shscale"] = 1,
 		["shalpha"] = 0,

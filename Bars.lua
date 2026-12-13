@@ -17,18 +17,38 @@ ns.layouts = {}
 -- and the fade knows which layout to fade. nil until the first draw.
 ns.activeLayout = nil
 
+-- The colors both layouts draw with, iLvLr's palette: the skill's fill,
+-- the fill at max, the red "!" and the yellow "!", each r, g, b from 0
+-- to 1.
+local STANDARD = {
+	fill  = { 0.243, 0.878, 0.243 }, -- #3ee03e green
+	max   = { 0.000, 0.800, 1.000 }, -- #00ccff light blue
+	alert = { 1.000, 0.290, 0.290 }, -- #ff4a4a red
+	train = { 1.000, 0.820, 0.000 }, -- #ffd100 yellow
+}
+
+-- The colors to draw with.
+function ns.palette()
+	return STANDARD
+end
+
 -- The badges as text, for the tooltip, the tier menu and the options
--- page: each atlas 14 high, keeping its shape. The red "!" is QuestNormal
--- tinted like the badge; text can't turn the atlas gray first, so its
--- red may look a little warmer. The pin is friends-icon-pinned. Each is
--- built on first use, once the atlas data is surely loaded.
+-- page: each atlas 14 high, keeping its shape. The red and yellow "!" are
+-- QuestNormal tinted like the badges; text can't turn the atlas gray
+-- first, so their colors may look a little warmer. The pin is
+-- friends-icon-pinned. Each is built on first use, once the atlas data
+-- is surely loaded. color is r, g, b from 0 to 1, or nil for the atlas's
+-- own colors; markup takes 0 to 255.
 local MARKUP_HEIGHT = 14
 local markups = {}
-local function getMarkup(key, atlas, r, g, b)
+local function getMarkup(key, atlas, color)
 	if not markups[key] then
 		local info = C_Texture.GetAtlasInfo(atlas)
 		local width = math.floor(info.width * MARKUP_HEIGHT / info.height + 0.5)
-		if r then
+		if color then
+			local r = math.floor(color[1] * 255 + 0.5)
+			local g = math.floor(color[2] * 255 + 0.5)
+			local b = math.floor(color[3] * 255 + 0.5)
 			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT, 0, 0, r, g, b)
 		else
 			markups[key] = CreateAtlasMarkup(atlas, width, MARKUP_HEIGHT)
@@ -38,12 +58,11 @@ local function getMarkup(key, atlas, r, g, b)
 end
 
 function ns.alertMarkup()
-	return getMarkup("alert", "QuestNormal", 255, 77, 77)
+	return getMarkup("alert", "QuestNormal", ns.palette().alert)
 end
 
--- The yellow "!", QuestNormal in its own color.
 function ns.trainMarkup()
-	return getMarkup("train", "QuestNormal")
+	return getMarkup("train", "QuestNormal", ns.palette().train)
 end
 
 function ns.pinMarkup()
@@ -52,19 +71,20 @@ end
 
 -- Shows a layout's alert badge for a profession: red when the newest
 -- tier isn't trained, yellow when there is a recipe to train, hidden
--- otherwise. tex is the badge's texture, the QuestNormal "!": made gray
--- and tinted red, or left its own yellow. Returns whether it shows.
+-- otherwise. tex is the badge's texture, the QuestNormal "!", made gray
+-- and tinted. Returns whether it shows.
 function ns.setAlert(tex, info)
+	local color
 	if info.newTierName then
-		tex:SetDesaturated(true)
-		tex:SetVertexColor(1, 0.3, 0.3)
-		return true
+		color = ns.palette().alert
 	elseif info.canTrain then
-		tex:SetDesaturated(false)
-		tex:SetVertexColor(1, 1, 1)
-		return true
+		color = ns.palette().train
+	else
+		return false
 	end
-	return false
+	tex:SetDesaturated(true)
+	tex:SetVertexColor(color[1], color[2], color[3])
+	return true
 end
 
 -- Shows a profession's tooltip on owner: the profession, the tier shown
@@ -88,10 +108,10 @@ function ns.professionTooltip(owner, info)
 		GameTooltip:AddLine(info.pinned and "Pinned" or "Auto: the highest tier learned", 0.7, 0.7, 0.7)
 	end
 	if info.newTierName then
-		GameTooltip:AddLine(ns.alertMarkup() .. " " .. info.newTierName .. " is not trained", 1, 0.3, 0.3)
+		GameTooltip:AddLine(ns.alertMarkup() .. " " .. info.newTierName .. " is not trained", unpack(ns.palette().alert))
 	end
 	if info.canTrain then
-		GameTooltip:AddLine(ns.trainMarkup() .. " Recipes to train for " .. info.tierName, 1, 0.82, 0)
+		GameTooltip:AddLine(ns.trainMarkup() .. " Recipes to train for " .. info.tierName, unpack(ns.palette().train))
 	end
 	GameTooltip:Show()
 end

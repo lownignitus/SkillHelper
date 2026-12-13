@@ -7,6 +7,13 @@ local addonName, ns = ...
 -- The bars, by profession name. Kept across updates and reused.
 local bars = {}
 
+-- Colors a bar: the fill in color, and its backdrop, the empty part, in
+-- the same color at half alpha. color is from ns.palette().
+local function colorBar(bar, color)
+	bar:SetStatusBarColor(color[1], color[2], color[3], 1)
+	bar:SetBackdropColor(color[1], color[2], color[3], 0.5)
+end
+
 -- Draws one profession's bar, y below the window's top. info is the
 -- profession's entry from ns.updateData.
 local function drawBar(info, y)
@@ -49,9 +56,7 @@ local function drawBar(info, y)
 		bar:SetPoint("TOPLEFT", ns.barFrame, "TOPLEFT", barx, y)
 		bar:SetSize(160,18)
 		bar:SetBackdrop(ns.barBG)
-		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
 		bar:SetStatusBarTexture("Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar")
-		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
 		bar:SetMinMaxValues(0,1)
 		bar:SetValue(fill)
 		bar:SetScript("OnEnter", function(self) ns.professionTooltip(self, self.info); ns.mouseOverEnter(); end)
@@ -69,16 +74,15 @@ local function drawBar(info, y)
 		barTxt:SetPoint("CENTER", bar, "CENTER", 0, 1);
 		bar.text = barTxt
 
-		-- The training alert, a red "!" at the bar's left edge, shown when
-		-- the newest tier isn't trained. QuestNormal is the yellow "!"
-		-- over quest givers, made gray and tinted red. Scale it to 16
-		-- high and keep the atlas's shape.
+		-- The training alert, a "!" at the bar's left edge, red when the
+		-- newest tier isn't trained, yellow when there is a recipe to
+		-- train. QuestNormal is the yellow "!" over quest givers, made
+		-- gray and tinted by ns.setAlert. Scale it to 16 high and keep the
+		-- atlas's shape.
 		local alert = bar:CreateTexture(nil, "OVERLAY")
 		alert:SetAtlas("QuestNormal", true)
 		local w, h = alert:GetSize()
 		alert:SetSize(w * 16 / h, 16)
-		alert:SetDesaturated(true)
-		alert:SetVertexColor(1, 0.3, 0.3)
 		alert:SetPoint("LEFT", bar, "LEFT", 2, 0)
 		bar.alert = alert
 
@@ -166,14 +170,12 @@ local function drawBar(info, y)
 	bar.alert:SetShown(ns.setAlert(bar.alert, info))
 	bar.pin:SetShown(info.pinned)
 
-	if maxRank > 0 and rank == maxRank then -- set maxed skill level bar royal blue
-		bar:SetStatusBarColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.maxr, shSettings.colors.maxg, shSettings.colors.maxb, shSettings.colors.half)
+	if maxRank > 0 and rank == maxRank then -- the max color at max
+		colorBar(bar, ns.palette().max)
 		
 		bar.text:SetFormattedText("|cFF00FF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
-	else -- otherwise keep bar green
-		bar:SetStatusBarColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.full)
-		bar:SetBackdropColor(shSettings.colors.baser, shSettings.colors.baseg, shSettings.colors.baseb, shSettings.colors.half)
+	else -- otherwise the fill color
+		colorBar(bar, ns.palette().fill)
 		
 		bar.text:SetFormattedText("|cFFFFFF00%s: |cFFFFFFFF%s+%s/%s", profName, rank, rankModifier, maxRank)
 	end

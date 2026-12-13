@@ -116,9 +116,8 @@ local function makeBadge(top, atlas, height, y)
 	return badge
 end
 
--- The empty ring, and the fill over it. D6 revisits the colors.
+-- The empty ring. The fill over it takes ns.palette()'s colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
-local FILL_COLOR  = { 0, 0.7, 0, 1 }
 
 -- The row of rings, in the window. Created on the first draw, with the
 -- book and the arrow.
@@ -164,7 +163,6 @@ local function makeRing()
 	ring.fill:SetDrawEdge(false)
 	ring.fill:SetDrawBling(false)
 	ring.fill:SetSwipeTexture(CIRCLE_MASK)
-	ring.fill:SetSwipeColor(unpack(FILL_COLOR))
 
 	-- The icon sits on its own frame above the fill.
 	local top = CreateFrame("Frame", nil, ring)
@@ -233,9 +231,10 @@ end
 -- Sets a ring to its profession: the icon, and the fill at the share of
 -- the tier's max. An untrained tier, with a max of 0, is empty. A full
 -- Cooldown would end and hide its swipe, so a full ring colors the track
--- instead: blue at max, as Legacy's bar (its skill without bonuses at
--- the max), and the fill's green when only a bonus fills it.
+-- instead: the max color at max, as Legacy's bar (its skill without
+-- bonuses at the max), and the fill color when only a bonus fills it.
 local function setRing(ring, info)
+	local colors = ns.palette()
 	ring.info = info
 	ring.icon:SetTexture(info.ringIcon)
 	ring.alert:SetShown(ns.setAlert(ring.alert.tex, info))
@@ -246,14 +245,11 @@ local function setRing(ring, info)
 	end
 	if share >= 1 then
 		ring.fill:Clear()
-		if info.rank >= info.max then
-			local colors = shSettings.colors
-			ring.track:SetColorTexture(colors.maxr, colors.maxg, colors.maxb, 1)
-		else
-			ring.track:SetColorTexture(unpack(FILL_COLOR))
-		end
+		local color = info.rank >= info.max and colors.max or colors.fill
+		ring.track:SetColorTexture(color[1], color[2], color[3], 1)
 	else
 		ring.track:SetColorTexture(unpack(TRACK_COLOR))
+		ring.fill:SetSwipeColor(colors.fill[1], colors.fill[2], colors.fill[3], 1)
 		CooldownFrame_SetDisplayAsPercentage(ring.fill, share)
 	end
 end
