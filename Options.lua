@@ -183,14 +183,16 @@ function ns.optionsInit()
 		return options.layout ~= "modern"
 	end)
 
-	addHeader(layout, "Bars")
+	-- The labels are short: the Settings list cuts a checkbox label off
+	-- at a fixed width.
+	addHeader(layout, "Professions shown")
 
 	local bars = {
-		{ "shPrim1", "Show first primary profession bar" },
-		{ "shPrim2", "Show second primary profession bar" },
-		{ "shArch", "Show Archaeology bar" },
-		{ "shFish", "Show Fishing bar" },
-		{ "shCook", "Show Cooking bar" },
+		{ "shPrim1", "First profession" },
+		{ "shPrim2", "Second profession" },
+		{ "shArch", "Archaeology" },
+		{ "shFish", "Fishing" },
+		{ "shCook", "Cooking" },
 	}
 	for _, bar in ipairs(bars) do
 		local setting = addSetting(bar[1], Settings.VarType.Boolean, bar[2], ns.updateData)
