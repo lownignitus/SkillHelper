@@ -13,6 +13,7 @@ ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 ns.eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
 ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
 ns.eventFrame:RegisterEvent("CVAR_UPDATE")
+ns.eventFrame:RegisterEvent("TRAINER_SHOW")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -35,6 +36,10 @@ function ns.eventFrame:ADDON_LOADED(AddOn)
 		shSettings.options.layout = "legacy"
 	end
 	shSettings = ns.svCheck(ns.defaults, shSettings)
+	-- The trainers learned in game (Tiers.lua), saved for every character
+	-- of the account, by creature ID.
+	shTrainers = shTrainers or {}
+	shTrainers.trainers = shTrainers.trainers or {}
 
 -- Initialize Main Frame
 	ns.mainFrame()
@@ -64,6 +69,12 @@ function ns.eventFrame:CVAR_UPDATE(name)
 	if name == "colorblindMode" and shSettings then
 		ns.updateData()
 	end
+end
+
+-- A trainer's window opened: learn where a profession trainer is
+-- (Tiers.lua).
+function ns.eventFrame:TRAINER_SHOW()
+	ns.learnTrainer()
 end
 
 -- Registered only while an update is waiting on combat to end.

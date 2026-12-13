@@ -227,10 +227,6 @@ end
 -- the end. The first trainer the player's faction and Shattrath side can
 -- use; nil when none is listed.
 function ns.getTrainer(professionID, tiers, tier)
-	local byTier = ns.trainers[professionID]
-	if not byTier then
-		return
-	end
 	local slot
 	for i, t in ipairs(tiers) do
 		if t.id == tier.id then
@@ -238,16 +234,139 @@ function ns.getTrainer(professionID, tiers, tier)
 			break
 		end
 	end
-	local list = slot and byTier[slot]
-	if not list then
+	if not slot then
 		return
 	end
 	local faction = UnitFactionGroup("player")
+
+	-- A trainer learned in game comes first, when the player's faction
+	-- has opened it.
+	for _, trainer in pairs(shTrainers.trainers) do
+		if trainer.profession == professionID and trainer.slots[slot]
+				and trainer.factions[faction] then
+			return trainer, false
+		end
+	end
+
+	local list = ns.trainers[professionID] and ns.trainers[professionID][slot]
+	if not list then
+		return
+	end
 	local side, sideKnown = shattrathSide()
 	for _, trainer in ipairs(list) do
 		if (not trainer.faction or trainer.faction == faction)
 				and (not trainer.side or trainer.side == side) then
 			return trainer, trainer.side ~= nil and not sideKnown
 		end
+	end
+end
+
+-- How near, in map percent, a trainer seen in game must be to a listed
+-- trainer for the same tier to count as that trainer.
+local NEAR = 2
+
+-- Returns every profession's tiers by the name of their skill line in
+-- the client's language, such as "Dragon Isles Alchemy", which is also
+-- the skill a trainer's recipes require, as { profession, slot, name }.
+-- The slot is counted from the oldest, as ns.trainers.
+local function getTiersByName()
+	local professions = {}
+	for _, id in ipairs(C_TradeSkillUI.GetAllProfessionTradeSkillLines()) do
+		local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
+		if info and info.parentProfessionID then
+			professions[info.parentProfessionID] = true
+		end
+	end
+	for professionID in pairs(ns.tierIDs) do
+		professions[professionID] = true
+	end
+	local byName = {}
+	for professionID in pairs(professions) do
+		local ids = getTierIDs(professionID)
+		for i, id in ipairs(ids) do
+			local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
+			if info and info.professionName and info.professionName ~= "" then
+				byName[info.professionName] = {
+					profession = professionID,
+					slot = #ids - i + 1,
+					name = info.professionName,
+				}
+			end
+		end
+	end
+	return byName
+end
+
+-- Returns true when ns.trainers lists a trainer for a profession's tier
+-- slot on map, within NEAR of x, y.
+local function isListed(professionID, slot, map, x, y)
+	local list = ns.trainers[professionID] and ns.trainers[professionID][slot]
+	for _, trainer in ipairs(list or {}) do
+		if trainer.map == map then
+			local dx, dy = trainer.x - x, trainer.y - y
+			if dx * dx + dy * dy <= NEAR * NEAR then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Learns where a profession trainer is, when its window opens: the tiers
+-- its recipes require, the creature ID from its GUID, its name, and the
+-- player's map and place beside it. Saved in shTrainers by creature ID,
+-- for tiers ns.trainers doesn't already list there, with the factions
+-- that have opened it. A trainer with nothing left to teach lists no
+-- recipes, so it isn't learned. Not inside instances, where the map has
+-- no position.
+function ns.learnTrainer()
+	if not shTrainers or not IsTradeskillTrainer() then
+		return
+	end
+	local guid = UnitGUID("npc")
+	local npcID = guid and tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)"))
+	local map = C_Map.GetBestMapForUnit("player")
+	local position = map and C_Map.GetPlayerMapPosition(map, "player")
+	if not npcID or not position then
+		return
+	end
+	local px, py = position:GetXY()
+	local x = math.floor(px * 1000 + 0.5) / 10
+	local y = math.floor(py * 1000 + 0.5) / 10
+
+	-- The tiers the trainer's recipes require that aren't listed here.
+	local byName = getTiersByName()
+	local profession
+	local tiers = {}
+	for i = 1, GetNumTrainerServices() do
+		local tier = byName[GetTrainerServiceSkillReq(i) or ""]
+		if tier and not tiers[tier.slot] and not isListed(tier.profession, tier.slot, map, x, y) then
+			profession = tier.profession
+			tiers[tier.slot] = tier.name
+		end
+	end
+	if not profession then
+		return
+	end
+
+	local trainer = shTrainers.trainers[npcID]
+	if not trainer then
+		trainer = { profession = profession, slots = {}, factions = {} }
+		shTrainers.trainers[npcID] = trainer
+	end
+	trainer.name = UnitName("npc")
+	trainer.map, trainer.x, trainer.y = map, x, y
+	trainer.factions[UnitFactionGroup("player")] = true
+	local names = {}
+	for slot, name in pairs(tiers) do
+		if not trainer.slots[slot] then
+			trainer.slots[slot] = true
+			tinsert(names, name)
+		end
+	end
+	if #names > 0 then
+		local mapInfo = C_Map.GetMapInfo(map)
+		ns.print(format("Learned %s, %s, for %s.", trainer.name or "a trainer",
+			mapInfo and mapInfo.name or "", table.concat(names, ", ")))
 	end
 end
