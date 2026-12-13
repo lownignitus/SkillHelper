@@ -205,3 +205,49 @@ function ns.canTrain(tier)
 	end
 	return false
 end
+
+-- The Shattrath side whose trainers the player can use, and whether it
+-- is known: the Aldor or the Scryers, whichever the player stands higher
+-- with. With neither faction met, the Aldor, unknown. Faction IDs 932
+-- The Aldor and 934 The Scryers.
+local ALDOR, SCRYERS = 932, 934
+local function shattrathSide()
+	local aldor = C_Reputation.GetFactionDataByID(ALDOR)
+	local scryers = C_Reputation.GetFactionDataByID(SCRYERS)
+	if scryers and (not aldor or scryers.currentStanding > aldor.currentStanding) then
+		return "scryer", true
+	end
+	return "aldor", aldor ~= nil
+end
+
+-- Returns the trainer for one of a profession's tiers, from ns.trainers
+-- (Trainers.lua), and true when it is a Shattrath side's trainer and the
+-- player's side isn't known. tiers is the profession's tiers, newest
+-- first, so a tier's slot, counted from the oldest, is its place from
+-- the end. The first trainer the player's faction and Shattrath side can
+-- use; nil when none is listed.
+function ns.getTrainer(professionID, tiers, tier)
+	local byTier = ns.trainers[professionID]
+	if not byTier then
+		return
+	end
+	local slot
+	for i, t in ipairs(tiers) do
+		if t.id == tier.id then
+			slot = #tiers - i + 1
+			break
+		end
+	end
+	local list = slot and byTier[slot]
+	if not list then
+		return
+	end
+	local faction = UnitFactionGroup("player")
+	local side, sideKnown = shattrathSide()
+	for _, trainer in ipairs(list) do
+		if (not trainer.faction or trainer.faction == faction)
+				and (not trainer.side or trainer.side == side) then
+			return trainer, trainer.side ~= nil and not sideKnown
+		end
+	end
+end

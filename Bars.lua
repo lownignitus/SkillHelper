@@ -179,7 +179,43 @@ function ns.openTierMenu(owner, info)
 			end
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
+
+		-- A waypoint to the trainer of the tier the bar shows, when one
+		-- is listed for the player's faction.
+		local shown = ns.getShownTier(skillLine, tiers)
+		local trainer, sideUnknown
+		if shown then
+			trainer, sideUnknown = ns.getTrainer(skillLine, tiers, shown)
+		end
+		if trainer then
+			root:CreateDivider()
+			root:CreateButton("Waypoint to the " .. shown.name .. " trainer", function()
+				ns.setTrainerWaypoint(trainer, info.profName, sideUnknown)
+			end)
+		end
 	end)
+end
+
+-- Sets the map's waypoint on a trainer from ns.getTrainer and tracks it,
+-- as the world map's own waypoint does (Blizzard_WorldMap.lua), so the
+-- game shows its arrow and distance. profName names a trainer listed
+-- without a name. sideUnknown adds that a Shattrath trainer serves only
+-- the Aldor, when the player's side isn't known.
+function ns.setTrainerWaypoint(trainer, profName, sideUnknown)
+	local map = C_Map.GetMapInfo(trainer.map)
+	local city = map and map.name or ""
+	if not C_Map.CanSetUserWaypointOnMap(trainer.map) then
+		ns.print("Can't set a waypoint in " .. city .. ".")
+		return
+	end
+	local point = UiMapPoint.CreateFromCoordinates(trainer.map, trainer.x / 100, trainer.y / 100)
+	C_Map.SetUserWaypoint(point)
+	C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+	local name = trainer.name or ("the " .. profName .. " trainer")
+	if sideUnknown then
+		name = name .. " (Aldor only)"
+	end
+	ns.print("Waypoint: " .. name .. ", " .. city)
 end
 
 -- The tier the last profession button click asked the window for,
