@@ -13,6 +13,7 @@
 ## AddonCompartmentFuncOnLeave: SkillHelper_OnAddonCompartmentLeave
 
 Data.lua
+Trainers.lua
 Tiers.lua
 Settings.lua
 Options.lua
