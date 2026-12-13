@@ -234,7 +234,9 @@ function ns.clearTrainerWaypoint()
 	if not current or current.uiMapID ~= ours.map then
 		return
 	end
-	local x, y = current.position:GetXY()
+	-- The game returns the position as a plain table, without
+	-- Vector2D's methods (seen in game).
+	local x, y = current.position.x, current.position.y
 	if math.abs(x - ours.x) < 0.001 and math.abs(y - ours.y) < 0.001 then
 		C_Map.ClearUserWaypoint()
 	end
