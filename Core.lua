@@ -10,6 +10,9 @@ local addonName, ns = ...
 ns.eventFrame = CreateFrame("Frame");
 ns.eventFrame:RegisterEvent("ADDON_LOADED");
 ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
+ns.eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
+ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
+ns.eventFrame:RegisterEvent("CVAR_UPDATE")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -23,6 +26,14 @@ function ns.eventFrame:ADDON_LOADED(AddOn)
 	-- Unregister ADDON_LOADED, reduce cpu lag
 	ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 	
+	-- Before 7.0 the layout was shNewLayout, true for the new layout and
+	-- false for the old one. Both are now Legacy. A saved shNewLayout marks
+	-- a character from before 7.0, so it keeps Legacy even if a later
+	-- default changes. ns.svCheck then removes shNewLayout, which has no
+	-- default.
+	if shSettings and shSettings.options and shSettings.options.shNewLayout ~= nil then
+		shSettings.options.layout = "legacy"
+	end
 	shSettings = ns.svCheck(ns.defaults, shSettings)
 
 -- Initialize Main Frame
@@ -35,6 +46,24 @@ end
 
 function ns.eventFrame:SKILL_LINES_CHANGED()
 	ns.updateData()
+end
+
+-- A profession window opened or its recipes changed: save its trainer
+-- recipes (Tiers.lua).
+function ns.eventFrame:TRADE_SKILL_LIST_UPDATE()
+	ns.queueTrainable()
+end
+
+function ns.eventFrame:NEW_RECIPE_LEARNED(recipeID)
+	ns.recipeLearned(recipeID)
+end
+
+-- A game setting changed; name is its CVar. Both layouts switch palettes
+-- with the game's colorblind mode (Bars.lua).
+function ns.eventFrame:CVAR_UPDATE(name)
+	if name == "colorblindMode" and shSettings then
+		ns.updateData()
+	end
 end
 
 -- Registered only while an update is waiting on combat to end.
