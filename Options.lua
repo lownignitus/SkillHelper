@@ -216,7 +216,8 @@ function ns.optionsInit()
 	-- The trainers learned in game (Tiers.lua), saved for the account.
 	-- Forgetting them, after asking, leaves the shipped list.
 	addHeader(layout, "Trainers")
-	addText(layout, "Opening a profession trainer's window teaches Skill Helper where that trainer is, for every character on this account.")
+	addText(layout, "Opening a profession trainer's window teaches Skill Helper where it is.")
+	addText(layout, "Learned trainers are shared by every character on this account.")
 	addText(layout, "Right-click a bar or ring for a waypoint to the tier's trainer.")
 	local function forgetTrainers()
 		wipe(shTrainers.trainers)
