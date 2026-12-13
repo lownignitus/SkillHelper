@@ -19,16 +19,27 @@ ns.activeLayout = nil
 
 -- The colors both layouts draw with, iLvLr's palette: the skill's fill,
 -- the fill at max, the red "!" and the yellow "!", each r, g, b from 0
--- to 1.
+-- to 1. The colorblind set is the Okabe-Ito palette, as iLvLr's.
 local STANDARD = {
 	fill  = { 0.243, 0.878, 0.243 }, -- #3ee03e green
 	max   = { 0.000, 0.800, 1.000 }, -- #00ccff light blue
 	alert = { 1.000, 0.290, 0.290 }, -- #ff4a4a red
 	train = { 1.000, 0.820, 0.000 }, -- #ffd100 yellow
 }
+local COLORBLIND = {
+	fill  = { 0.337, 0.706, 0.914 }, -- #56B4E9 sky blue
+	max   = { 0.800, 0.475, 0.655 }, -- #CC79A7 reddish purple
+	alert = { 0.835, 0.369, 0.000 }, -- #D55E00 vermillion
+	train = { 0.941, 0.894, 0.259 }, -- #F0E442 yellow
+}
 
--- The colors to draw with.
+-- The colors to draw with: the colorblind set while the game's
+-- colorblind mode (Options > Accessibility > Colors, CVar colorblindMode)
+-- is on. Core.lua redraws when that setting changes.
 function ns.palette()
+	if C_CVar.GetCVarBool("colorblindMode") then
+		return COLORBLIND
+	end
 	return STANDARD
 end
 
@@ -38,10 +49,14 @@ end
 -- first, so their colors may look a little warmer. The pin is
 -- friends-icon-pinned. Each is built on first use, once the atlas data
 -- is surely loaded. color is r, g, b from 0 to 1, or nil for the atlas's
--- own colors; markup takes 0 to 255.
+-- own colors; markup takes 0 to 255. Kept by palette, so a change of
+-- colorblind mode builds the other set.
 local MARKUP_HEIGHT = 14
-local markups = {}
+local cache = {}
 local function getMarkup(key, atlas, color)
+	local palette = ns.palette()
+	cache[palette] = cache[palette] or {}
+	local markups = cache[palette]
 	if not markups[key] then
 		local info = C_Texture.GetAtlasInfo(atlas)
 		local width = math.floor(info.width * MARKUP_HEIGHT / info.height + 0.5)

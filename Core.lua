@@ -12,6 +12,7 @@ ns.eventFrame:RegisterEvent("ADDON_LOADED");
 ns.eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 ns.eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
 ns.eventFrame:RegisterEvent("NEW_RECIPE_LEARNED")
+ns.eventFrame:RegisterEvent("CVAR_UPDATE")
 ns.eventFrame:SetScript("OnEvent", function(self, event, ...)
 	ns.eventFrame[event](self, ...);
 end);
@@ -55,6 +56,14 @@ end
 
 function ns.eventFrame:NEW_RECIPE_LEARNED(recipeID)
 	ns.recipeLearned(recipeID)
+end
+
+-- A game setting changed; name is its CVar. Both layouts switch palettes
+-- with the game's colorblind mode (Bars.lua).
+function ns.eventFrame:CVAR_UPDATE(name)
+	if name == "colorblindMode" and shSettings then
+		ns.updateData()
+	end
 end
 
 -- Registered only while an update is waiting on combat to end.

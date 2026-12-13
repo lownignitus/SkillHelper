@@ -202,6 +202,7 @@ function ns.optionsInit()
 	addText(layout, ns.alertMarkup() .. "  The newest expansion's tier isn't trained yet.")
 	addText(layout, ns.trainMarkup() .. "  A trainer has recipes for the tier shown at your skill. Opening a profession's window updates this.")
 	addText(layout, ns.pinMarkup() .. "  You pinned the tier shown. Right-click a bar or ring to change it.")
+	addText(layout, "Colors follow the game's Colorblind Mode (Accessibility, Colors).")
 
 	addHeader(layout, "Moving the window")
 	addText(layout, "Open Edit Mode (Esc, then Edit Mode) and drag the window.")
