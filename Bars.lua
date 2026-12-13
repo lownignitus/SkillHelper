@@ -180,8 +180,8 @@ function ns.openTierMenu(owner, info)
 			root:CreateRadio(text, isSelected, setSelected, tier.id)
 		end
 
-		-- A waypoint to the trainer of the tier the bar shows, when one
-		-- is listed for the player's faction.
+		-- A waypoint to the nearest trainer of the tier the bar shows,
+		-- when one is listed or learned for the player's faction.
 		local shown = ns.getShownTier(skillLine, tiers)
 		local trainer, sideUnknown
 		if shown then

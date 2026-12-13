@@ -220,12 +220,35 @@ local function shattrathSide()
 	return "aldor", aldor ~= nil
 end
 
--- Returns the trainer for one of a profession's tiers, from ns.trainers
--- (Trainers.lua), and true when it is a Shattrath side's trainer and the
--- player's side isn't known. tiers is the profession's tiers, newest
--- first, so a tier's slot, counted from the oldest, is its place from
--- the end. The first trainer the player's faction and Shattrath side can
--- use; nil when none is listed.
+-- Returns the continent and world position of a point on a map, x and y
+-- from 0 to 1, or nil where the map has no place in the world. Read as
+-- .x and .y, which a plain table and a Vector2D both have.
+local function worldPos(map, x, y)
+	local continent, pos = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(x, y))
+	if continent and pos then
+		return continent, pos.x, pos.y
+	end
+end
+
+-- Returns the player's continent and world position, or nil, as inside
+-- an instance, where the map has no position.
+local function playerWorldPos()
+	local map = C_Map.GetBestMapForUnit("player")
+	local position = map and C_Map.GetPlayerMapPosition(map, "player")
+	if position then
+		return worldPos(map, position.x, position.y)
+	end
+end
+
+-- Returns the trainer for one of a profession's tiers, and true when it
+-- is a Shattrath side's trainer and the player's side isn't known. tiers
+-- is the profession's tiers, newest first, so a tier's slot, counted
+-- from the oldest, is its place from the end. The trainers are those
+-- ns.trainers (Trainers.lua) lists for the player's faction and
+-- Shattrath side, and those learned in game that the player's faction
+-- has opened, alike: the nearest on the player's continent wins. With
+-- none there, or no position, the first listed, then the first learned.
+-- nil when there is none.
 function ns.getTrainer(professionID, tiers, tier)
 	local slot
 	for i, t in ipairs(tiers) do
@@ -238,26 +261,39 @@ function ns.getTrainer(professionID, tiers, tier)
 		return
 	end
 	local faction = UnitFactionGroup("player")
+	local side, sideKnown = shattrathSide()
 
-	-- A trainer learned in game comes first, when the player's faction
-	-- has opened it.
+	local candidates = {}
+	local list = ns.trainers[professionID] and ns.trainers[professionID][slot]
+	for _, trainer in ipairs(list or {}) do
+		if (not trainer.faction or trainer.faction == faction)
+				and (not trainer.side or trainer.side == side) then
+			tinsert(candidates, trainer)
+		end
+	end
 	for _, trainer in pairs(shTrainers.trainers) do
 		if trainer.profession == professionID and trainer.slots[slot]
 				and trainer.factions[faction] then
-			return trainer, false
+			tinsert(candidates, trainer)
 		end
 	end
 
-	local list = ns.trainers[professionID] and ns.trainers[professionID][slot]
-	if not list then
-		return
-	end
-	local side, sideKnown = shattrathSide()
-	for _, trainer in ipairs(list) do
-		if (not trainer.faction or trainer.faction == faction)
-				and (not trainer.side or trainer.side == side) then
-			return trainer, trainer.side ~= nil and not sideKnown
+	local best = candidates[1]
+	local continent, px, py = playerWorldPos()
+	if continent then
+		local bestDistance
+		for _, trainer in ipairs(candidates) do
+			local c, x, y = worldPos(trainer.map, trainer.x / 100, trainer.y / 100)
+			if c == continent then
+				local distance = (x - px) ^ 2 + (y - py) ^ 2
+				if not bestDistance or distance < bestDistance then
+					best, bestDistance = trainer, distance
+				end
+			end
 		end
+	end
+	if best then
+		return best, best.side ~= nil and not sideKnown
 	end
 end
 
